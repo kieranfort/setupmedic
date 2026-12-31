@@ -19,25 +19,19 @@ SetupMedic checks your developer tools and projects, shows the evidence for each
 
 ## Install
 
-SetupMedic isn't on PyPI yet, so install it from this repository. You need [uv](https://docs.astral.sh/uv/) and, to build the interface once, [Node.js](https://nodejs.org/) 20.19 or 22.13 and later.
+You need Python 3.11 or later. With [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/kieranfort/setupmedic.git && cd setupmedic
+uv tool install setupmedic
 ```
+
+Or with [pipx](https://pipx.pypa.io/):
 
 ```bash
-uv run --no-project scripts/build_frontend.py
+pipx install setupmedic
 ```
 
-```bash
-uv tool install .
-```
-
-This adds the `setupmedic` command. Packages built with `uv build` already contain the interface, so people who install one of those need only Python 3.11 or later:
-
-```bash
-pipx install dist/setupmedic-0.1.0-py3-none-any.whl
-```
+Both add the `setupmedic` command and keep it separate from your projects. To run it from source instead, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use
 

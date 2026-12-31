@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.25", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "setupmedic"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "Understand why your code won't run, then fix it safely. Local, private developer environment diagnostics."
-readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
@@ -39,6 +38,11 @@ dependencies = [
   "uvicorn>=0.30",
 ]
 
+[project.urls]
+Homepage = "https://github.com/kieranfort/setupmedic"
+Issues = "https://github.com/kieranfort/setupmedic/issues"
+Changelog = "https://github.com/kieranfort/setupmedic/blob/main/CHANGELOG.md"
+
 [project.scripts]
 setupmedic = "setupmedic.cli:main"
 
@@ -52,6 +56,19 @@ dev = [
 
 [tool.hatch.version]
 path = "src/setupmedic/__init__.py"
+
+# PyPI can't follow links relative to the repository, so they're made absolute.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(!\[[^\]]*\])\((?!https?://|#)([^)]+)\)'
+replacement = '\1(https://raw.githubusercontent.com/kieranfort/setupmedic/main/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\[[^\]]*\])\((?!https?://|#)([^)]+)\)'
+replacement = '\1(https://github.com/kieranfort/setupmedic/blob/main/\2)'
 
 # The compiled frontend is git-ignored, so it has to be named explicitly to
 # reach the sdist and wheel.

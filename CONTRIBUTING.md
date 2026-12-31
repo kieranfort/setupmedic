@@ -5,6 +5,10 @@
 You need [uv](https://docs.astral.sh/uv/) and Node.js 20.19 or 22.13 and later.
 
 ```bash
+git clone https://github.com/kieranfort/setupmedic.git && cd setupmedic
+```
+
+```bash
 uv sync
 ```
 
@@ -59,3 +63,11 @@ To explain a new error message, add a rule to `src/setupmedic/explain/rules/`, w
 - Never record the value of an environment variable, a password or a token.
 - Never change a file without a preview, approval and a backup.
 - Never use the network by default.
+
+## Release a version
+
+For maintainers. PyPI versions can't be replaced, so each upload needs a new number.
+
+1. Change the version in `src/setupmedic/__init__.py`, add it to `CHANGELOG.md`, and merge once the tests pass.
+2. Publish a GitHub release with a new tag, such as `v0.1.0`. The tag must match the version.
+3. The Release workflow runs every test again, then publishes the same package it tested to PyPI.
