@@ -41,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: interface
-          path: src/devsetup_doctor/web/dist
+          path: src/setupmedic/web/dist
           if-no-files-found: error
 
   test:
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: interface
-          path: src/devsetup_doctor/web/dist
+          path: src/setupmedic/web/dist
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
@@ -75,15 +75,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: interface
-          path: src/devsetup_doctor/web/dist
+          path: src/setupmedic/web/dist
       - uses: astral-sh/setup-uv@v6
       - run: uv build
       - name: Check that the installed package runs and includes the interface
         run: |
           uv venv /tmp/installed
           uv pip install --python /tmp/installed dist/*.whl
-          /tmp/installed/bin/devdoctor version
-          /tmp/installed/bin/python -c "from devsetup_doctor.api.app import DIST; assert (DIST / 'index.html').is_file()"
+          /tmp/installed/bin/setupmedic version
+          /tmp/installed/bin/python -c "from setupmedic.api.app import DIST; assert (DIST / 'index.html').is_file()"
       - uses: actions/upload-artifact@v4
         with:
           name: package

@@ -72,7 +72,7 @@ export function Sidebar({ onNavigate = () => {} }: { onNavigate?: () => void }) 
     <div className="flex h-full flex-col p-3">
       <a href={href("overview")} onClick={onNavigate} className="mb-5 flex cursor-default items-center gap-2.5 px-2 pt-2">
         <img src="/icon.svg" alt="" width={24} height={24} />
-        <span className="font-semibold tracking-[-0.01em]">DevSetup Doctor</span>
+        <span className="font-semibold tracking-[-0.01em]">SetupMedic</span>
       </a>
       <nav aria-label="Main" className="space-y-0.5">
         {navigation.map((item) => (

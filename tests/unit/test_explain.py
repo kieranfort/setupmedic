@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture, make_venv
 
-from devsetup_doctor.explain.engine import explain
-from devsetup_doctor.explain.rules import RULES
-from devsetup_doctor.project.detector import inspect_project
+from setupmedic.explain.engine import explain
+from setupmedic.explain.rules import RULES
+from setupmedic.project.detector import inspect_project
 
 CASES = {
     "python.module_not_found": "Traceback (most recent call last):\n  File \"app.py\", line 1\nModuleNotFoundError: No module named 'yaml'",

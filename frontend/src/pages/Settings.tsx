@@ -112,7 +112,7 @@ export function SettingsPage() {
 
         <Section title="Scanning">
           <Row
-            title="Scan this computer when DevSetup Doctor opens"
+            title="Scan this computer when SetupMedic opens"
             control={(ids) => (
               <Switch
                 {...ids}

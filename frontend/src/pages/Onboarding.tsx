@@ -24,7 +24,7 @@ export function Onboarding({ onAddProject }: { onAddProject: () => void }) {
     <>
       <h1 className="text-2xl font-semibold">Find out why your code won't run</h1>
       <p className="mt-3 text-lg text-muted">
-        DevSetup Doctor checks your developer tools and projects, explains what's wrong, and helps you fix it.
+        SetupMedic checks your developer tools and projects, explains what's wrong, and helps you fix it.
       </p>
       <dl className="mt-8 space-y-4">
         {promises.map(([title, detail]) => (

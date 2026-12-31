@@ -12,9 +12,9 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from devsetup_doctor.core.environment import Environment
-from devsetup_doctor.core.models import Finding, Scan
-from devsetup_doctor.core.process import CommandResult, CommandRunner
+from setupmedic.core.environment import Environment
+from setupmedic.core.models import Finding, Scan
+from setupmedic.core.process import CommandResult, CommandRunner
 
 FIXTURES = Path(__file__).parent / "fixtures"
 Reply = CommandResult | str | Callable[[tuple[str, ...]], CommandResult | str]

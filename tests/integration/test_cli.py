@@ -7,7 +7,7 @@ import pytest
 from tests.support import copy_fixture
 from typer.testing import CliRunner
 
-from devsetup_doctor import __version__, cli
+from setupmedic import __version__, cli
 
 runner = CliRunner()
 
@@ -23,7 +23,7 @@ def broken(repository: Path) -> str:
 
 
 def test_welcome_help_and_version() -> None:
-    assert "devdoctor rescue" in run().stdout
+    assert "setupmedic rescue" in run().stdout
     for command in (
         "scan",
         "project",

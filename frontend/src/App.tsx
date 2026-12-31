@@ -55,7 +55,7 @@ function Shell() {
   useEffect(() => {
     if (main.current) main.current.scrollTop = 0;
     const label = navigation.find((entry) => entry.page === page)?.label ?? "Explain an error";
-    document.title = `${label} – DevSetup Doctor`;
+    document.title = `${label} – SetupMedic`;
   }, [page]);
 
   const views: Record<Page, () => ReactNode> = {
@@ -145,7 +145,7 @@ function Startup() {
   if (!error) return <Loading label="Starting" />;
   return (
     <main className="mx-auto max-w-md px-6 pt-[20vh]">
-      <h1 className="text-xl font-semibold">DevSetup Doctor couldn't start</h1>
+      <h1 className="text-xl font-semibold">SetupMedic couldn't start</h1>
       <p className="mt-2 mb-5 text-muted">{error}</p>
       <Button onClick={reload}>Try again</Button>
     </main>

@@ -3,7 +3,7 @@ import type { Theme } from "@/types";
 /** Applies a theme and, for "system", follows changes. Returns a cleanup. */
 export function applyTheme(theme: Theme): () => void {
   try {
-    localStorage.setItem("devdoctor-theme", theme);
+    localStorage.setItem("setupmedic-theme", theme);
   } catch {
     // Only needed to avoid a flash on the next load.
   }

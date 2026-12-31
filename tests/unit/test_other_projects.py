@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture, evidence, find
 
-from devsetup_doctor.core.models import Severity, Status
-from devsetup_doctor.project.detector import inspect_project
-from devsetup_doctor.project.files import ProjectFiles, UnsafeFile, is_env_file
+from setupmedic.core.models import Severity, Status
+from setupmedic.project.detector import inspect_project
+from setupmedic.project.files import ProjectFiles, UnsafeFile, is_env_file
 
 
 def test_malformed_files_are_reported_with_their_location(tmp_path: Path, scan) -> None:

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture, evidence, find, install_node_package
 
-from devsetup_doctor.core.models import Status
+from setupmedic.core.models import Status
 
 
 @pytest.fixture

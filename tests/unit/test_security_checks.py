@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tests.support import Machine, copy_fixture, evidence, find, make_venv, result
 
-from devsetup_doctor.core.models import Status
+from setupmedic.core.models import Status
 
 AUDIT = {
     "dependencies": [

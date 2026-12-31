@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture
 
-from devsetup_doctor.core.models import Evidence, RepairOutcome, RepairRecord
-from devsetup_doctor.core.redact import Redactor
-from devsetup_doctor.reports import ReportFormat, build_report, render
+from setupmedic.core.models import Evidence, RepairOutcome, RepairRecord
+from setupmedic.core.redact import Redactor
+from setupmedic.reports import ReportFormat, build_report, render
 
 
 @pytest.fixture

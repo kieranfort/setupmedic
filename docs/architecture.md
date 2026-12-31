@@ -4,7 +4,7 @@ One engine produces findings. The command line and the graphical interface both 
 
 ```
 CLI (cli.py) ─────────────┐
-                          ├─ DoctorService ─┬─ engine ── checks ── probes, project files
+                          ├─ MedicService ─┬─ engine ── checks ── probes, project files
 React ── local API (api/) ┘   (service.py)  ├─ repairs (fixes/)
                                             ├─ explainer (explain/)
                                             ├─ reports (reports/)
@@ -53,7 +53,7 @@ The server never accepts a command or file content from the client.
 
 ## The local server
 
-`devdoctor ui` starts Uvicorn on 127.0.0.1 with a random secret and opens a link containing it. [SECURITY.md](../SECURITY.md) lists the protections.
+`setupmedic ui` starts Uvicorn on 127.0.0.1 with a random secret and opens a link containing it. [SECURITY.md](../SECURITY.md) lists the protections.
 
 Scans run in a background thread. The client starts one and polls for progress.
 

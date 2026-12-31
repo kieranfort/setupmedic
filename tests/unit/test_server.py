@@ -4,7 +4,7 @@ import socket
 
 import pytest
 
-from devsetup_doctor.api.server import HOST, PortUnavailable, _bind
+from setupmedic.api.server import HOST, PortUnavailable, _bind
 
 
 def test_a_port_in_use_is_refused() -> None:

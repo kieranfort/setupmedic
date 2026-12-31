@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture, evidence, find, make_venv
 
-from devsetup_doctor.core.models import Status
-from devsetup_doctor.project.analyzers.python import poetry_spec
-from devsetup_doctor.project.detector import InvalidProject, inspect_project, resolve_project
+from setupmedic.core.models import Status
+from setupmedic.project.analyzers.python import poetry_spec
+from setupmedic.project.detector import InvalidProject, inspect_project, resolve_project
 
 
 @pytest.fixture

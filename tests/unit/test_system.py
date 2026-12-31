@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from tests.support import TIMEOUT, Machine, evidence, find, python_reply, result
 
-from devsetup_doctor.core.models import Category, ScanKind, Severity, Status, Topic
-from devsetup_doctor.core.registry import Registry, check, registry
+from setupmedic.core.models import Category, ScanKind, Severity, Status, Topic
+from setupmedic.core.registry import Registry, check, registry
 
 
 def tool(scan, tool_id):  # type: ignore[no-untyped-def]
@@ -184,7 +184,7 @@ def test_disabled_checks_do_not_run(scan) -> None:
 
 
 def test_a_crashing_check_is_skipped_and_hides_nothing(machine: Machine) -> None:
-    from devsetup_doctor.core.engine import DiagnosticEngine
+    from setupmedic.core.engine import DiagnosticEngine
 
     checks = Registry()
     common = {"category": Category.SYSTEM, "topic": Topic.TOOLING, "scope": ScanKind.SYSTEM}

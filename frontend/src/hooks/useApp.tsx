@@ -33,7 +33,7 @@ export function useApp(): AppContextValue {
   return value;
 }
 
-const TARGET_KEY = "devdoctor-target";
+const TARGET_KEY = "setupmedic-target";
 const POLL_MS = 150;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

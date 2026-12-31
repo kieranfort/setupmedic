@@ -1,8 +1,8 @@
-# DevSetup Doctor
+# SetupMedic
 
 Understand why your code won't run, then fix it safely.
 
-DevSetup Doctor checks your developer tools and projects, shows the evidence for each problem it finds, and helps you repair it. It runs on your own computer, works offline, and has a graphical interface and a command line that share the same results.
+SetupMedic checks your developer tools and projects, shows the evidence for each problem it finds, and helps you repair it. It runs on your own computer, works offline, and has a graphical interface and a command line that share the same results.
 
 ![The overview, listing four problems that could stop a project from running](docs/images/overview-light.jpg)
 
@@ -19,7 +19,11 @@ DevSetup Doctor checks your developer tools and projects, shows the evidence for
 
 ## Install
 
-DevSetup Doctor isn't on PyPI yet, so install it from this repository. You need [uv](https://docs.astral.sh/uv/) and, to build the interface once, [Node.js](https://nodejs.org/) 20.19 or 22.13 and later.
+SetupMedic isn't on PyPI yet, so install it from this repository. You need [uv](https://docs.astral.sh/uv/) and, to build the interface once, [Node.js](https://nodejs.org/) 20.19 or 22.13 and later.
+
+```bash
+git clone https://github.com/kieranfort/setupmedic.git && cd setupmedic
+```
 
 ```bash
 uv run --no-project scripts/build_frontend.py
@@ -29,10 +33,10 @@ uv run --no-project scripts/build_frontend.py
 uv tool install .
 ```
 
-This adds the `devdoctor` command. Packages built with `uv build` already contain the interface, so people who install one of those need only Python 3.11 or later:
+This adds the `setupmedic` command. Packages built with `uv build` already contain the interface, so people who install one of those need only Python 3.11 or later:
 
 ```bash
-pipx install dist/devsetup_doctor-0.1.0-py3-none-any.whl
+pipx install dist/setupmedic-0.1.0-py3-none-any.whl
 ```
 
 ## Use
@@ -40,32 +44,32 @@ pipx install dist/devsetup_doctor-0.1.0-py3-none-any.whl
 Open the graphical interface:
 
 ```bash
-devdoctor ui
+setupmedic ui
 ```
 
 Or stay in the terminal. In a project that won't run:
 
 ```bash
-devdoctor rescue
+setupmedic rescue
 ```
 
 | Command | What it does |
 | --- | --- |
-| `devdoctor` | Summarises this computer and suggests what to do next |
-| `devdoctor scan` | Checks languages, tools and PATH |
-| `devdoctor project [PATH]` | Checks a project |
-| `devdoctor rescue [PATH]` | Checks a project, then goes through the repairs |
-| `devdoctor explain [TEXT]` | Explains an error. Reads piped input too |
-| `devdoctor fix [PATH]` | Lists repairs. `--apply ID` makes one, `--dry-run` previews it, `--undo ID` reverses a file edit |
-| `devdoctor report [PATH]` | Creates a report. `--format json\|markdown\|html`, `--output FILE` |
-| `devdoctor history` | Shows past scans. `--clear` deletes them |
-| `devdoctor ui` | Opens the graphical interface |
-| `devdoctor version` | Shows the version |
+| `setupmedic` | Summarises this computer and suggests what to do next |
+| `setupmedic scan` | Checks languages, tools and PATH |
+| `setupmedic project [PATH]` | Checks a project |
+| `setupmedic rescue [PATH]` | Checks a project, then goes through the repairs |
+| `setupmedic explain [TEXT]` | Explains an error. Reads piped input too |
+| `setupmedic fix [PATH]` | Lists repairs. `--apply ID` makes one, `--dry-run` previews it, `--undo ID` reverses a file edit |
+| `setupmedic report [PATH]` | Creates a report. `--format json\|markdown\|html`, `--output FILE` |
+| `setupmedic history` | Shows past scans. `--clear` deletes them |
+| `setupmedic ui` | Opens the graphical interface |
+| `setupmedic version` | Shows the version |
 
 Every command has `--help`. Those that print results also have `--json`. `scan` and `project` have `--quiet` and `--verbose`.
 
 ```bash
-npm run build 2>&1 | devdoctor explain --project .
+npm run build 2>&1 | setupmedic explain --project .
 ```
 
 Exit codes, for scripts:
@@ -100,13 +104,13 @@ macOS, Windows and Linux, with Python 3.11 to 3.14. Python and JavaScript projec
 
 **“The interface hasn't been built.”** You're running from source. Run `uv run --no-project scripts/build_frontend.py`.
 
-**A tool is installed but reported as missing.** The app sees the PATH of the terminal that started it. Open a new terminal, run `devdoctor scan` again, and compare with `which NAME` (`where NAME` on Windows).
+**A tool is installed but reported as missing.** The app sees the PATH of the terminal that started it. Open a new terminal, run `setupmedic scan` again, and compare with `which NAME` (`where NAME` on Windows).
 
 **A tool is reported as not working because it was slow.** Raise “Wait for each tool” in Settings.
 
 **The folder chooser doesn't open on Linux.** It needs zenity or kdialog. You can always type the path instead.
 
-**Repairs are turned off.** DevSetup Doctor refuses to change files when run as root or as an administrator. Start it as your normal user.
+**Repairs are turned off.** SetupMedic refuses to change files when run as root or as an administrator. Start it as your normal user.
 
 ## Contributing
 

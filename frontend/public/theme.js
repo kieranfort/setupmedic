@@ -2,7 +2,7 @@
 (function () {
   var theme = "system";
   try {
-    theme = localStorage.getItem("devdoctor-theme") || "system";
+    theme = localStorage.getItem("setupmedic-theme") || "system";
   } catch (error) {
     // Storage can be blocked. The system theme is used instead.
   }

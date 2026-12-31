@@ -8,7 +8,7 @@ Only the latest release gets fixes.
 
 ## What it protects against
 
-DevSetup Doctor reads folders that may contain hostile files, and runs a local web server. These are the main defences.
+SetupMedic reads folders that may contain hostile files, and runs a local web server. These are the main defences.
 
 **Malicious projects**
 

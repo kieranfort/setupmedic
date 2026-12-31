@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from devsetup_doctor.core.engine import DiagnosticEngine
-from devsetup_doctor.core.models import Scan
-from devsetup_doctor.core.settings import Settings
+from setupmedic.core.engine import DiagnosticEngine
+from setupmedic.core.models import Scan
+from setupmedic.core.settings import Settings
 from tests.support import Machine
 
 
 @pytest.fixture(autouse=True)
 def isolated_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     directory = tmp_path / "data"
-    monkeypatch.setenv("DEVDOCTOR_DATA_DIR", str(directory))
+    monkeypatch.setenv("SETUPMEDIC_DATA_DIR", str(directory))
     return directory
 
 
@@ -23,7 +23,7 @@ def isolated_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def normal_user(monkeypatch: pytest.MonkeyPatch) -> None:
     """CI's Windows machines run as administrator, where repairs are refused."""
     for module in ("service", "api.routes.app_state"):
-        monkeypatch.setattr(f"devsetup_doctor.{module}.is_elevated", lambda: False)
+        monkeypatch.setattr(f"setupmedic.{module}.is_elevated", lambda: False)
 
 
 @pytest.fixture

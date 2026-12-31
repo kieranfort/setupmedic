@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from devsetup_doctor.core.redact import Redactor
+from setupmedic.core.redact import Redactor
 
 redactor = Redactor("/Users/ada.lovelace", "ada.lovelace", "/Users/ada.lovelace/work/secret-client")
 

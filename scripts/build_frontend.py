@@ -17,7 +17,7 @@ def main() -> int:
         return 1
     for command in (["ci"], ["run", "build"]):
         subprocess.run([npm, *command], cwd=ROOT / "frontend", check=True)
-    print("Built src/devsetup_doctor/web/dist")
+    print("Built src/setupmedic/web/dist")
     return 0
 
 

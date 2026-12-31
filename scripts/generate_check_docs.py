@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from devsetup_doctor import diagnostics
+from setupmedic import diagnostics
 
 START, END = "<!-- checks:start -->", "<!-- checks:end -->"
 

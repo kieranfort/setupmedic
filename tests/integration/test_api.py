@@ -7,9 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 from tests.support import Machine, copy_fixture
 
-from devsetup_doctor.api.app import create_app
-from devsetup_doctor.api.security import COOKIE
-from devsetup_doctor.service import DoctorService
+from setupmedic.api.app import create_app
+from setupmedic.api.security import COOKIE
+from setupmedic.service import MedicService
 
 TOKEN = "test-token"
 BASE = "http://127.0.0.1:9000"
@@ -27,7 +27,7 @@ def dist(tmp_path: Path) -> Path:
 @pytest.fixture
 def app(isolated_data: Path, machine: Machine, dist: Path):  # type: ignore[no-untyped-def]
     machine.add_python("3.12.4")
-    service = DoctorService(environment=machine.env)
+    service = MedicService(environment=machine.env)
     engine = service.engine
     # Real engine, pretend computer.
     service.engine = lambda: _with_runner(engine(), machine)  # type: ignore[method-assign]
@@ -41,7 +41,7 @@ def _with_runner(engine, machine: Machine):  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 def client(app) -> TestClient:  # type: ignore[no-untyped-def]
-    return TestClient(app, base_url=BASE, headers={"X-DevDoctor": "1"}, cookies={COOKIE: TOKEN})
+    return TestClient(app, base_url=BASE, headers={"X-SetupMedic": "1"}, cookies={COOKIE: TOKEN})
 
 
 @pytest.fixture
@@ -66,14 +66,14 @@ def run_scan(client: TestClient, **body: object) -> dict:  # type: ignore[type-a
         ({"headers": {"Host": "evil.example"}}, 403),
         ({"headers": {"Origin": "http://evil.example"}}, 403),
         ({"headers": {"Origin": "http://127.0.0.1:1234"}}, 403),
-        ({"headers": {"X-DevDoctor": ""}}, 403),
+        ({"headers": {"X-SetupMedic": ""}}, 403),
         ({"cookies": {COOKIE: "wrong"}}, 401),
         ({"cookies": {}}, 401),
     ],
 )
 def test_requests_from_elsewhere_are_refused(app, changes: dict, status: int) -> None:  # type: ignore[no-untyped-def, type-arg]
     client = TestClient(app, base_url=BASE, cookies=changes.get("cookies", {COOKIE: TOKEN}))
-    response = client.get("/api/state", headers={"X-DevDoctor": "1", **changes.get("headers", {})})
+    response = client.get("/api/state", headers={"X-SetupMedic": "1", **changes.get("headers", {})})
     assert response.status_code == status
 
 
@@ -98,7 +98,7 @@ def test_static_files_cannot_escape(client: TestClient, tmp_path: Path) -> None:
 
 
 def test_missing_build_is_explained(isolated_data: Path, tmp_path: Path) -> None:
-    app = create_app(DoctorService(), TOKEN, tmp_path / "nothing")
+    app = create_app(MedicService(), TOKEN, tmp_path / "nothing")
     response = TestClient(app, base_url=BASE).get("/")
     assert response.status_code == 503 and "build_frontend" in response.text
 
@@ -186,7 +186,7 @@ def test_explain(client: TestClient, project: str) -> None:
 
 def test_folder_dialog(client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     path = copy_fixture("node-app", tmp_path / "picked")
-    target = "devsetup_doctor.api.routes.projects.pick_folder"
+    target = "setupmedic.api.routes.projects.pick_folder"
     monkeypatch.setattr(target, lambda env, runner: (True, str(path)))
     assert client.post("/api/projects/pick").json()["project"]["name"] == "picked"
     monkeypatch.setattr(target, lambda env, runner: (True, None))

@@ -130,7 +130,7 @@ export function PlanView({ plan, projectPath }: { plan: RepairPlan; projectPath:
             Make this change…
           </Button>
           {!app.can_repair && (
-            <p className="text-muted">Repairs are turned off because DevSetup Doctor is running as an administrator.</p>
+            <p className="text-muted">Repairs are turned off because SetupMedic is running as an administrator.</p>
           )}
         </div>
       )}

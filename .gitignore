@@ -14,7 +14,7 @@ build/
 node_modules/
 frontend/coverage/
 *.tsbuildinfo
-src/devsetup_doctor/web/dist/
+src/setupmedic/web/dist/
 
 # Local
 .env

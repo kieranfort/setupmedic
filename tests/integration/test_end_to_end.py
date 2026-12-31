@@ -13,12 +13,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-# The same start-up as `devdoctor`, but treated as a normal user. CI's Windows
+# The same start-up as `setupmedic`, but treated as a normal user. CI's Windows
 # machines run as administrator, where repairs are refused.
 _START = """
-from devsetup_doctor.core import process
+from setupmedic.core import process
 process.is_elevated = lambda: False
-from devsetup_doctor.cli import main
+from setupmedic.cli import main
 main()
 """
 
@@ -47,7 +47,7 @@ def launch_link() -> Iterator[str]:
 def test_rescue_through_the_running_server(launch_link: str, repository: Path) -> None:
     (repository / "requirements.txt").write_text("flask\n")
     base = launch_link.split("/auth")[0]
-    with httpx.Client(base_url=base, headers={"X-DevDoctor": "1"}, timeout=90) as client:
+    with httpx.Client(base_url=base, headers={"X-SetupMedic": "1"}, timeout=90) as client:
         assert client.get("/api/state").status_code == 401
         assert client.get(launch_link).status_code == 303
         path = client.post("/api/projects", json={"path": str(repository)}).json()["path"]

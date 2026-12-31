@@ -28,11 +28,11 @@ async function send(path: string, method = "GET", body?: unknown): Promise<Respo
     response = await fetch(`/api${path}`, {
       method,
       // The server refuses requests without this. Other sites can't add it.
-      headers: { "X-DevDoctor": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      headers: { "X-SetupMedic": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("DevSetup Doctor has stopped. Run “devdoctor ui” again in your terminal.", 0);
+    throw new ApiError("SetupMedic has stopped. Run “setupmedic ui” again in your terminal.", 0);
   }
   if (!response.ok) {
     const data: unknown = await response.json().catch(() => null);

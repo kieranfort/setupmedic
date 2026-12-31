@@ -3,14 +3,14 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "devsetup-doctor"
+name = "setupmedic"
 dynamic = ["version"]
 description = "Understand why your code won't run, then fix it safely. Local, private developer environment diagnostics."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
-authors = [{ name = "DevSetup Doctor contributors" }]
+authors = [{ name = "SetupMedic contributors" }]
 keywords = ["developer-tools", "diagnostics", "environment", "virtualenv", "nodejs", "troubleshooting"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -40,7 +40,7 @@ dependencies = [
 ]
 
 [project.scripts]
-devdoctor = "devsetup_doctor.cli:main"
+setupmedic = "setupmedic.cli:main"
 
 [dependency-groups]
 dev = [
@@ -51,15 +51,15 @@ dev = [
 ]
 
 [tool.hatch.version]
-path = "src/devsetup_doctor/__init__.py"
+path = "src/setupmedic/__init__.py"
 
 # The compiled frontend is git-ignored, so it has to be named explicitly to
 # reach the sdist and wheel.
 [tool.hatch.build]
-artifacts = ["src/devsetup_doctor/web/dist/**"]
+artifacts = ["src/setupmedic/web/dist/**"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/devsetup_doctor"]
+packages = ["src/setupmedic"]
 
 [tool.hatch.build.targets.sdist]
 include = [

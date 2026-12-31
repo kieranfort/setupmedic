@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from devsetup_doctor.core.models import (
+from setupmedic.core.models import (
     Category,
     Finding,
     ProjectInfo,
@@ -16,9 +16,9 @@ from devsetup_doctor.core.models import (
     Topic,
     utcnow,
 )
-from devsetup_doctor.core.settings import Settings
-from devsetup_doctor.history.database import Database
-from devsetup_doctor.history.repository import Repository
+from setupmedic.core.settings import Settings
+from setupmedic.history.database import Database
+from setupmedic.history.repository import Repository
 
 
 @pytest.fixture

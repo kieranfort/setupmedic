@@ -1,4 +1,4 @@
-// Mirrors devsetup_doctor/core/models.py and api/schemas.py.
+// Mirrors setupmedic/core/models.py and api/schemas.py.
 
 export type Status = "passed" | "warning" | "failed" | "skipped" | "not_applicable";
 export type Severity = "critical" | "high" | "medium" | "low" | "info";

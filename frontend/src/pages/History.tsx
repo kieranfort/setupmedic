@@ -99,7 +99,7 @@ function Repairs() {
     return (
       <Panel>
         <Empty icon={HistoryIcon} title="No repairs yet">
-          Every change DevSetup Doctor makes is recorded here, including the ones that didn't work.
+          Every change SetupMedic makes is recorded here, including the ones that didn't work.
         </Empty>
       </Panel>
     );

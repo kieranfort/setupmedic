@@ -1,6 +1,6 @@
 import pytest
 
-from devsetup_doctor.project.semver import satisfies
+from setupmedic.project.semver import satisfies
 
 
 @pytest.mark.parametrize(

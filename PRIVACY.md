@@ -1,6 +1,6 @@
 # Privacy
 
-DevSetup Doctor has no accounts, analytics or telemetry, and no server. Nothing it learns leaves your computer unless you export a report and share it.
+SetupMedic has no accounts, analytics or telemetry, and no server. Nothing it learns leaves your computer unless you export a report and share it.
 
 ## What it reads
 
@@ -17,13 +17,13 @@ Scans, repair records, settings, and backups of files it edited, all in one fold
 
 | System | Folder |
 | --- | --- |
-| macOS | `~/Library/Application Support/devsetup-doctor` |
-| Linux | `~/.local/share/devsetup-doctor` |
-| Windows | `%LOCALAPPDATA%\devsetup-doctor` |
+| macOS | `~/Library/Application Support/setupmedic` |
+| Linux | `~/.local/share/setupmedic` |
+| Windows | `%LOCALAPPDATA%\setupmedic` |
 
 Text you paste into “Explain an error” isn't stored.
 
-You can turn history off, choose how long it's kept, or clear it in Settings. `devdoctor history --clear` also clears it. Deleting the folder removes everything.
+You can turn history off, choose how long it's kept, or clear it in Settings. `setupmedic history --clear` also clears it. Deleting the folder removes everything.
 
 ## Reports
 

@@ -40,7 +40,7 @@ function ProjectList({ onAddProject }: { onAddProject: () => void }) {
       <PageLayout title="Projects">
         <Panel>
           <Empty icon={FolderClosed} title="Which project won't run?" action={add}>
-            Choose its folder. DevSetup Doctor reads its configuration files and checks them against this computer. It
+            Choose its folder. SetupMedic reads its configuration files and checks them against this computer. It
             never runs the project's code.
           </Empty>
         </Panel>

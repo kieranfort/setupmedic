@@ -16,7 +16,7 @@ function open(hash = "", initial: AppState = state(), routes = {}) {
 
 const heading = (name: string | RegExp) => screen.findByRole("heading", { level: 1, name });
 const settings = (values: Partial<AppState["settings"]>) => ({ settings: { ...state().settings, ...values } });
-const onProject = () => sessionStorage.setItem("devdoctor-target", PROJECT);
+const onProject = () => sessionStorage.setItem("setupmedic-target", PROJECT);
 
 test("the first run explains itself, scans, and shows what it found", async () => {
   const { sent } = open("", state({ ...settings({ onboarding_complete: false }), projects: [], latest_system_scan: null }));
@@ -50,7 +50,7 @@ test("every request carries the header the server requires", async () => {
   const { calls } = open();
   await heading(/shop/);
   expect(calls.length).toBeGreaterThan(1);
-  expect(calls.every((call) => call.headers["X-DevDoctor"] === "1")).toBe(true);
+  expect(calls.every((call) => call.headers["X-SetupMedic"] === "1")).toBe(true);
 });
 
 test("adding a folder that doesn't exist explains why, then a real one is scanned", async () => {
@@ -202,7 +202,7 @@ test("the keyboard opens pages, search and scans, but not while typing", async (
 
 test("a stopped server is explained, with a way to retry", async () => {
   open("", state(), { "GET /state": new Failure(401, "Open the link from your terminal.") });
-  await heading("DevSetup Doctor couldn't start");
+  await heading("SetupMedic couldn't start");
   expect(screen.getByText("Open the link from your terminal.")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });

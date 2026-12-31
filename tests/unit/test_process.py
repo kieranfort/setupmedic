@@ -1,7 +1,7 @@
 import sys
 import time
 
-from devsetup_doctor.core.process import CommandRunner
+from setupmedic.core.process import CommandRunner
 
 runner = CommandRunner(timeout=10)
 
@@ -14,7 +14,7 @@ def test_captures_output_and_exit_code() -> None:
 
 
 def test_missing_executable_is_reported_not_raised() -> None:
-    assert runner.run(["devdoctor-no-such-program"]).outcome == "not_found"
+    assert runner.run(["setupmedic-no-such-program"]).outcome == "not_found"
 
 
 def test_timeout_stops_the_process() -> None:

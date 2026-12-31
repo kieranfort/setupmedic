@@ -7,17 +7,17 @@ from pathlib import Path
 import pytest
 from tests.support import Machine, copy_fixture, find, make_venv
 
-from devsetup_doctor.core.engine import DiagnosticEngine
-from devsetup_doctor.core.models import RepairOutcome, Status
-from devsetup_doctor.core.settings import Settings
-from devsetup_doctor.fixes.planner import plan_repairs
-from devsetup_doctor.service import DoctorService, RepairRefused
+from setupmedic.core.engine import DiagnosticEngine
+from setupmedic.core.models import RepairOutcome, Status
+from setupmedic.core.settings import Settings
+from setupmedic.fixes.planner import plan_repairs
+from setupmedic.service import MedicService, RepairRefused
 
 
 @pytest.fixture
-def service(isolated_data: Path) -> DoctorService:
+def service(isolated_data: Path) -> MedicService:
     """Uses this computer's real tools, because repairs must really work."""
-    return DoctorService()
+    return MedicService()
 
 
 @pytest.fixture
@@ -26,12 +26,12 @@ def python_repo(repository: Path) -> Path:
     return repository
 
 
-def plan(service: DoctorService, project: Path, kind: str):  # type: ignore[no-untyped-def]
+def plan(service: MedicService, project: Path, kind: str):  # type: ignore[no-untyped-def]
     scan = service.scan_project(project)
     return next(p for p in service.repair_plans(scan) if p.kind == kind)
 
 
-def test_gitignore_preview_apply_verify_and_undo(service: DoctorService, python_repo: Path) -> None:
+def test_gitignore_preview_apply_verify_and_undo(service: MedicService, python_repo: Path) -> None:
     ignore = python_repo / ".gitignore"
     ignore.write_bytes(b"*.log\r\n")
     p = plan(service, python_repo, "gitignore_add")
@@ -52,7 +52,7 @@ def test_gitignore_preview_apply_verify_and_undo(service: DoctorService, python_
         service.undo_repair(done.record.id)
 
 
-def test_undo_refuses_to_lose_later_edits(service: DoctorService, python_repo: Path) -> None:
+def test_undo_refuses_to_lose_later_edits(service: MedicService, python_repo: Path) -> None:
     ignore = python_repo / ".gitignore"
     ignore.write_text("*.log\n")
     p = plan(service, python_repo, "gitignore_add")
@@ -63,7 +63,7 @@ def test_undo_refuses_to_lose_later_edits(service: DoctorService, python_repo: P
     assert "mine" in ignore.read_text()
 
 
-def test_stale_preview_is_refused(service: DoctorService, python_repo: Path) -> None:
+def test_stale_preview_is_refused(service: MedicService, python_repo: Path) -> None:
     p = plan(service, python_repo, "gitignore_add")
     (python_repo / ".gitignore").write_text("changed\n")
     with pytest.raises(RepairRefused, match="changed after you saw the preview"):
@@ -72,7 +72,7 @@ def test_stale_preview_is_refused(service: DoctorService, python_repo: Path) -> 
 
 
 def test_wrong_fingerprint_unknown_and_manual_plans_are_refused(
-    service: DoctorService, python_repo: Path
+    service: MedicService, python_repo: Path
 ) -> None:
     p = plan(service, python_repo, "gitignore_add")
     for plan_id, fingerprint in ((p.id, "0" * 64), ("nonsense", p.fingerprint)):
@@ -82,15 +82,15 @@ def test_wrong_fingerprint_unknown_and_manual_plans_are_refused(
 
 
 def test_administrators_cannot_repair(
-    service: DoctorService, python_repo: Path, monkeypatch: pytest.MonkeyPatch
+    service: MedicService, python_repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     p = plan(service, python_repo, "gitignore_add")
-    monkeypatch.setattr("devsetup_doctor.service.is_elevated", lambda: True)
+    monkeypatch.setattr("setupmedic.service.is_elevated", lambda: True)
     with pytest.raises(RepairRefused, match="administrator"):
         service.apply_repair(str(python_repo), p.id, p.fingerprint)
 
 
-def test_creates_a_working_environment(service: DoctorService, python_repo: Path) -> None:
+def test_creates_a_working_environment(service: MedicService, python_repo: Path) -> None:
     # A file with a standard library name must not be picked up by Python.
     (python_repo / "venv.py").write_text("raise SystemExit('the project was executed')")
     p = plan(service, python_repo, "create_venv")
@@ -104,8 +104,8 @@ def test_creates_a_working_environment(service: DoctorService, python_repo: Path
     assert find(done.scan, "project.python.dependencies:missing").status == Status.FAILED
 
 
-def test_failed_action_is_recorded(service: DoctorService, python_repo: Path, monkeypatch) -> None:
-    from devsetup_doctor.fixes.actions.create_venv import CreateVenv
+def test_failed_action_is_recorded(service: MedicService, python_repo: Path, monkeypatch) -> None:
+    from setupmedic.fixes.actions.create_venv import CreateVenv
 
     p = plan(service, python_repo, "create_venv")
     monkeypatch.setattr(
@@ -170,13 +170,13 @@ def test_pinned_version_file_is_repaired(tmp_path: Path, machine: Machine) -> No
     assert "+3.12" in (plans["pin_version_file"].actions[0].diff or "")
 
 
-def test_history_can_be_turned_off(service: DoctorService, python_repo: Path) -> None:
+def test_history_can_be_turned_off(service: MedicService, python_repo: Path) -> None:
     service.update_settings({"history_enabled": False})
     scan = service.scan_project(python_repo)
     assert service.repository.list_scans() == [] and service.get_scan(scan.id) == scan
 
 
-def test_clearing_history_removes_backups(service: DoctorService, python_repo: Path) -> None:
+def test_clearing_history_removes_backups(service: MedicService, python_repo: Path) -> None:
     (python_repo / ".gitignore").write_text("x\n")
     p = plan(service, python_repo, "gitignore_add")
     done = service.apply_repair(str(python_repo), p.id, p.fingerprint)
