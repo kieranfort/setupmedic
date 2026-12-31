@@ -47,6 +47,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByLabel("Error message").fill("ModuleNotFoundError: No module named 'requests'");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.getByRole("article")).toBeVisible();
+    await page.waitForTimeout(300); // The hover colour has to finish fading in to be measured.
     expect.soft(await violations(page), "explanation").toEqual([]);
   });
 }

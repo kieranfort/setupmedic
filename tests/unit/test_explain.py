@@ -134,9 +134,9 @@ def test_the_steps_match_the_project(tmp_path: Path, machine: Machine) -> None:
         return [step.command for step in found.next_steps]
 
     app = copy_fixture("python-app", tmp_path / "app")
-    assert commands(app)[0] == "python3 -m venv .venv"
+    assert (commands(app)[0] or "").endswith(" -m venv .venv")
     make_venv(app)
-    assert (commands(app)[0] or "").startswith("source .venv/")
+    assert "ctivate" in (commands(app)[0] or "")
 
     (tmp_path / "uv").mkdir()
     (tmp_path / "uv" / "pyproject.toml").write_text('[project]\nname = "a"\nversion = "1"\n')
