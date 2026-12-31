@@ -38,6 +38,9 @@ jobs:
   ci:
     needs: check
     uses: ./.github/workflows/ci.yml
+    with:
+      # Temporary: GitHub had no Macs free for 0.1.0. They passed on the same code in CI.
+      skip-macos: true
 
   publish:
     needs: ci
