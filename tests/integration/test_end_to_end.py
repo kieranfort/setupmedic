@@ -13,11 +13,20 @@ from pathlib import Path
 import httpx
 import pytest
 
+# The same start-up as `devdoctor`, but treated as a normal user. CI's Windows
+# machines run as administrator, where repairs are refused.
+_START = """
+from devsetup_doctor.core import process
+process.is_elevated = lambda: False
+from devsetup_doctor.cli import main
+main()
+"""
+
 
 @pytest.fixture
 def launch_link() -> Iterator[str]:
     process = subprocess.Popen(
-        [sys.executable, "-u", "-m", "devsetup_doctor", "ui", "--no-browser"],
+        [sys.executable, "-u", "-c", _START, "ui", "--no-browser"],
         stdout=subprocess.PIPE,
         text=True,
         encoding="utf-8",

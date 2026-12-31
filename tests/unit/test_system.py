@@ -85,12 +85,14 @@ def test_links_to_one_install_are_not_duplicates(machine: Machine, scan) -> None
 
 
 def test_malformed_and_stale_path_entries(machine: Machine, scan) -> None:
-    machine.set_path(machine.bin, "~/bin", "relative/bin", "", "/no/such/folder", machine.bin)
+    gone = machine.bin.parent / "gone"
+    machine.set_path(machine.bin, "~/bin", "relative/bin", "", gone, machine.bin)
     s = scan()
     bad = [e.value for e in find(s, "path.entries:malformed").evidence]
     assert {"~/bin", "relative/bin"} <= set(bad) and len(bad) == 3
-    stale = [e.label for e in find(s, "path.entries:stale").evidence]
-    assert "Listed more than once" in stale
+    stale = find(s, "path.entries:stale").evidence
+    assert "Listed more than once" in [e.label for e in stale]
+    assert str(gone) in [e.value for e in stale]
 
 
 def test_empty_path(machine: Machine, scan) -> None:

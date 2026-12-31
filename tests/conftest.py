@@ -19,6 +19,13 @@ def isolated_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return directory
 
 
+@pytest.fixture(autouse=True)
+def normal_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CI's Windows machines run as administrator, where repairs are refused."""
+    for module in ("service", "api.routes.app_state"):
+        monkeypatch.setattr(f"devsetup_doctor.{module}.is_elevated", lambda: False)
+
+
 @pytest.fixture
 def machine(tmp_path: Path) -> Machine:
     return Machine(tmp_path / "machine")
