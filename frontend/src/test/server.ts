@@ -179,6 +179,7 @@ export const state = (values: Partial<AppState> = {}): AppState => ({
     redact_reports: true,
     history_enabled: true,
     history_retention_days: 90,
+    single_key_shortcuts: true,
     onboarding_complete: true,
   },
   projects: [{ path: PROJECT, name: "shop", types: ["Python"], used_at: new Date().toISOString() }],

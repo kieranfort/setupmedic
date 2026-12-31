@@ -24,3 +24,4 @@ src/setupmedic/web/dist/
 
 # Knowledge graph
 graphify-out/
+frontend/e2e/results/

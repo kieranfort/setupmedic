@@ -1,8 +1,8 @@
-import { ChevronRight, FileOutput, FolderClosed, FolderPlus, Play, X } from "lucide-react";
+import { ChevronRight, FileOutput, FolderClosed, FolderOpen, Play, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/Dialog";
 import { ExportReport } from "@/components/ExportReport";
-import { FindingBody } from "@/components/FindingDetail";
+import { FindingBody, Seriousness } from "@/components/FindingDetail";
 import { CountsLine, StatusIcon } from "@/components/Status";
 import { useToast } from "@/components/Toast";
 import {
@@ -15,14 +15,17 @@ import {
   Loading,
   Notice,
   Panel,
+  PathText,
   Prose,
   SearchInput,
   SectionTitle,
 } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
+import { useAsync } from "@/hooks/useAsync";
 import { useRepairs } from "@/hooks/useRepairs";
-import { navigate } from "@/hooks/useRoute";
+import { href, navigate } from "@/hooks/useRoute";
 import { PageLayout } from "@/layouts/PageLayout";
+import { api } from "@/services/api";
 import { plural, relativeTime } from "@/services/format";
 import type { Dependency, Finding, ProjectInfo, RepairPlan, SavedProject, Scan } from "@/types";
 
@@ -30,8 +33,10 @@ function ProjectList({ onAddProject }: { onAddProject: () => void }) {
   const { app, setTarget, forgetProject } = useApp();
   const toast = useToast();
   const [forgetting, setForgetting] = useState<SavedProject | null>(null);
+  // One request gives the last result of every recently scanned project.
+  const { data: history } = useAsync("recent-projects", () => api.history({ kind: "project" }));
   const add = (
-    <Button variant="primary" icon={FolderPlus} onClick={onAddProject}>
+    <Button variant="primary" icon={FolderOpen} onClick={onAddProject}>
       Choose a project
     </Button>
   );
@@ -50,8 +55,10 @@ function ProjectList({ onAddProject }: { onAddProject: () => void }) {
   return (
     <PageLayout title="Projects" actions={add}>
       <Panel className="divide-y divide-line overflow-hidden">
-        {app.projects.map((project) => (
-          <div key={project.path} className="flex items-center gap-2 pr-3 transition-colors duration-75 hover:bg-hover">
+        {app.projects.map((project) => {
+          const last = history?.find((scan) => scan.target === project.path);
+          return (
+          <div key={project.path} className="flex items-center gap-2 pr-3 transition-colors hover:bg-hover">
             <button
               type="button"
               onClick={() => {
@@ -63,14 +70,18 @@ function ProjectList({ onAddProject }: { onAddProject: () => void }) {
               <FolderClosed size={17} className="shrink-0 text-muted" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{project.name}</span>
-                <span className="block truncate font-mono text-xs text-muted">{project.path}</span>
+                <PathText path={project.path} className="block" />
               </span>
-              <span className="shrink-0 text-muted max-sm:hidden">{project.types.join(", ")}</span>
-              <span className="w-28 shrink-0 text-right text-muted max-md:hidden">{relativeTime(project.used_at)}</span>
+              <span className="w-36 shrink-0 truncate text-muted max-lg:hidden">{project.types.join(", ")}</span>
+              <span className="shrink-0 text-right max-sm:hidden">
+                {last ? <CountsLine counts={last.counts} /> : <span className="text-muted">Not scanned yet</span>}
+                <span className="block text-xs text-muted">{relativeTime(last?.started_at ?? project.used_at)}</span>
+              </span>
             </button>
             <IconButton icon={X} label={`Remove ${project.name} from this list`} onClick={() => setForgetting(project)} />
           </div>
-        ))}
+          );
+        })}
       </Panel>
       {forgetting && (
         <ConfirmDialog
@@ -101,7 +112,7 @@ function FindingRow({
 }) {
   return (
     <details open={open} className="group border-t border-line first:border-t-0">
-      <summary className="flex list-none items-start gap-3 px-4 py-3 transition-colors duration-75 hover:bg-hover focus-visible:-outline-offset-2">
+      <summary className="flex list-none items-start gap-3 px-4 py-3 transition-colors hover:bg-hover focus-visible:-outline-offset-2">
         <span className="mt-0.5">
           <StatusIcon status={finding.status} />
         </span>
@@ -111,11 +122,12 @@ function FindingRow({
         {plan?.automatic && <span className="shrink-0 text-accent max-sm:hidden">Can be done for you</span>}
         <ChevronRight
           size={15}
-          className="mt-0.5 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90"
+          className="mt-0.5 shrink-0 text-muted transition-transform group-open:rotate-90"
           aria-hidden
         />
       </summary>
-      <div className="pr-4 pb-5 pl-11">
+      <div className="pr-4 pb-5 pl-11 max-sm:pl-4">
+        <div className="mb-3"><Seriousness finding={finding} /></div>
         <FindingBody finding={finding} plan={plan} onShowPlan={onShowPlan} />
       </div>
     </details>
@@ -129,17 +141,21 @@ function Results({ scan }: { scan: Scan }) {
     return (
       <Notice tone="ok">
         No problems were found. {plural(scan.counts.passed, "check")} passed
-        {scan.counts.skipped ? `, and ${scan.counts.skipped} couldn't be completed` : ""}.
+        {scan.counts.skipped ? `, and ${scan.counts.skipped} couldn't be completed` : ""}. If it still won't run,{" "}
+        <a href={href("explain")} className="font-medium underline underline-offset-3">
+          paste the error it gives
+        </a>
+        .
       </Notice>
     );
   }
   const first = scan.groups[0]?.finding_ids[0];
   return (
-    <div className="space-y-7">
+    <div className="space-y-9">
       {scan.groups.map((group) => (
         <section key={group.topic}>
-          <h3 className="font-semibold">{group.title}</h3>
-          <p className="mb-2.5 text-muted">{group.summary}</p>
+          <h2 className="text-lg font-semibold">{group.title}</h2>
+          <p className="mb-3 text-muted">{group.summary}</p>
           <Panel className="overflow-hidden">
             {group.finding_ids.map((id) => {
               const finding = byId.get(id);
@@ -208,7 +224,7 @@ function Dependencies({ dependencies }: { dependencies: Dependency[] }) {
         {!shown.length && <p className="border-t border-line px-4 py-6 text-center text-muted">No package matches.</p>}
       </Panel>
       {!query && matches.length > 10 && (
-        <Button variant="quiet" className="mt-2" onClick={() => setAll(!all)}>
+        <Button variant="quiet" className="mt-2 -ml-3" onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show all ${matches.length}`}
         </Button>
       )}
@@ -297,6 +313,7 @@ function Nested({ project }: { project: ProjectInfo }) {
 
 function ProjectDetail({ saved }: { saved: SavedProject }) {
   const { projectScan, runScan, job } = useApp();
+  const checking = job?.project_path === saved.path;
   const [exporting, setExporting] = useState(false);
   const scan = projectScan(saved.path);
   const project = scan?.project;
@@ -304,10 +321,18 @@ function ProjectDetail({ saved }: { saved: SavedProject }) {
     <PageLayout
       title={saved.name}
       description={
-        <span className="flex items-center gap-1">
-          <span className="min-w-0 font-mono text-xs break-all">{saved.path}</span>
-          <CopyButton text={saved.path} label="Copy path" />
-        </span>
+        <>
+          <span className="flex items-center gap-1">
+            <span className="min-w-0 font-mono text-xs break-all">{saved.path}</span>
+            <CopyButton text={saved.path} label="Copy path" />
+          </span>
+          {scan && (
+            <span className="mt-1 flex flex-wrap items-center gap-x-3">
+              <CountsLine counts={scan.counts} />
+              <span>Scanned {relativeTime(scan.started_at).toLowerCase()}</span>
+            </span>
+          )}
+        </>
       }
       actions={
         scan && (
@@ -322,26 +347,22 @@ function ProjectDetail({ saved }: { saved: SavedProject }) {
         <Panel>
           <Empty
             icon={FolderClosed}
-            title="Find out why it won't run"
+            title={checking ? "Checking the project" : "Find out why it won't run"}
             action={
-              <Button variant="primary" icon={Play} busy={job !== null} onClick={() => runScan(saved.path)}>
+              checking ? undefined : <Button variant="primary" icon={Play} busy={job !== null} onClick={() => runScan(saved.path)}>
                 Diagnose project
               </Button>
             }
           >
-            Checks the project's configuration, language versions, environment and packages. Nothing is changed.
+            {checking
+              ? "The results appear here as soon as they're ready."
+              : "Checks the project's configuration, language versions, environment and packages. Nothing is changed."}
           </Empty>
         </Panel>
       )}
       {scan && project && (
         <div className="space-y-10">
-          <section>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-              <CountsLine counts={scan.counts} />
-              <span className="text-muted">Scanned {relativeTime(scan.started_at).toLowerCase()}</span>
-            </div>
-            <Results scan={scan} />
-          </section>
+          <Results scan={scan} />
           <About project={project} />
           {project.subprojects.length > 0 && <Nested project={project} />}
           {project.dependencies.length > 0 && <Dependencies dependencies={project.dependencies} />}

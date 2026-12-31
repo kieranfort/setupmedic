@@ -12,5 +12,5 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { host: "127.0.0.1", port: 5173, proxy: { "/api": proxy, "/auth": proxy } },
   build: { outDir: "../src/setupmedic/web/dist", emptyOutDir: true },
-  test: { environment: "jsdom", setupFiles: "./src/test/setup.ts", css: false },
+  test: { include: ["src/**/*.test.{ts,tsx}"], environment: "jsdom", setupFiles: "./src/test/setup.ts", css: false },
 });

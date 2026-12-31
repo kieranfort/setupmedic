@@ -9,13 +9,21 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, computed_field
 
 
 def utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+def _shorten(limit: int) -> AfterValidator:
+    """Project files can hold text of any length, and all of it gets displayed."""
+    return AfterValidator(lambda text: text if len(text) <= limit else f"{text[: limit - 1]}…")
+
+
+Line = Annotated[str, _shorten(300)]
 
 
 class Model(BaseModel):
@@ -76,8 +84,8 @@ class Topic(StrEnum):
 
 
 class Evidence(Model):
-    label: str
-    value: str
+    label: Line
+    value: Annotated[str, _shorten(1000)]
 
 
 class RepairHint(Model):
@@ -92,8 +100,8 @@ class Finding(Model):
     check_id: str
     category: Category
     topic: Topic
-    title: str
-    description: str
+    title: Line
+    description: Annotated[str, _shorten(1000)]
     status: Status
     severity: Severity = Severity.INFO
     confidence: Confidence = Confidence.CONFIRMED
@@ -178,8 +186,8 @@ class ConfigFile(Model):
 
 
 class Dependency(Model):
-    name: str
-    spec: str = ""
+    name: Line
+    spec: Line = ""
     group: str = "main"
     source: str = ""
     installed: str | None = None
@@ -187,14 +195,14 @@ class Dependency(Model):
 
 class RuntimeRequirement(Model):
     runtime: str
-    requirement: str
+    requirement: Line
     source: str
     actual: str | None = None
     satisfied: bool | None = None
 
 
 class ProjectInfo(Model):
-    name: str
+    name: Annotated[str, _shorten(80)]
     path: str
     types: list[str] = Field(default_factory=list)
     partial_types: list[str] = Field(default_factory=list)

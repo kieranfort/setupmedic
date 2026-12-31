@@ -9,18 +9,18 @@ import {
   Settings,
   Wrench,
 } from "lucide-react";
-import { ProgressBar } from "@/components/ScanProgress";
+import { Logo } from "@/components/Logo";
 import { cx } from "@/components/ui";
-import { useApp } from "@/hooks/useApp";
 import { href, type Page, useRoute } from "@/hooks/useRoute";
-import { plural, problemCount, relativeTime } from "@/services/format";
 
+/** In sidebar order, which is also the order of the number keys. */
 export const navigation: { page: Page; label: string; icon: LucideIcon }[] = [
   { page: "overview", label: "Overview", icon: LayoutGrid },
-  { page: "environment", label: "Environment", icon: Boxes },
   { page: "projects", label: "Projects", icon: FolderClosed },
+  { page: "environment", label: "Environment", icon: Boxes },
   { page: "diagnostics", label: "Diagnostics", icon: ListChecks },
   { page: "fixes", label: "Fixes", icon: Wrench },
+  { page: "explain", label: "Explain an error", icon: MessageSquareWarning },
   { page: "history", label: "History", icon: History },
   { page: "settings", label: "Settings", icon: Settings },
 ];
@@ -33,7 +33,7 @@ function NavLink({ page, label, icon: Icon, onNavigate }: (typeof navigation)[nu
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
       className={cx(
-        "flex h-8 cursor-default items-center gap-2.5 rounded-md px-2.5 transition-colors duration-100",
+        "flex h-8 cursor-default items-center gap-2.5 rounded-md px-2.5 transition-colors",
         current ? "bg-selected font-medium" : "text-ink hover:bg-hover",
       )}
     >
@@ -43,48 +43,24 @@ function NavLink({ page, label, icon: Icon, onNavigate }: (typeof navigation)[nu
   );
 }
 
-function ScanStatus() {
-  const { job, scan, target, app } = useApp();
-  const name = target ? (app.projects.find((p) => p.path === target)?.name ?? "This project") : "This computer";
-  if (job) {
-    return (
-      <div role="status">
-        <p className="truncate font-medium">Scanning</p>
-        <p className="mb-2 truncate text-xs text-muted">{job.message}</p>
-        <ProgressBar job={job} />
-      </div>
-    );
-  }
-  return (
-    <div>
-      <p className="truncate font-medium">{name}</p>
-      <p className="text-xs text-muted">
-        {scan
-          ? `${problemCount(scan) ? plural(problemCount(scan), "problem") : "No problems"}, ${relativeTime(scan.started_at).toLowerCase()}`
-          : "Not scanned yet"}
-      </p>
-    </div>
-  );
-}
-
 export function Sidebar({ onNavigate = () => {} }: { onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col p-3">
-      <a href={href("overview")} onClick={onNavigate} className="mb-5 flex cursor-default items-center gap-2.5 px-2 pt-2">
-        <img src="/icon.svg" alt="" width={24} height={24} />
+    <nav aria-label="Main" className="flex h-full flex-col p-3">
+      <a
+        href={href("overview")}
+        onClick={onNavigate}
+        className="mb-4 flex h-8 cursor-default items-center gap-2.5 rounded-md px-2"
+      >
+        <Logo size={24} />
         <span className="font-semibold tracking-[-0.01em]">SetupMedic</span>
       </a>
-      <nav aria-label="Main" className="space-y-0.5">
+      <div className="flex flex-1 flex-col gap-0.5">
         {navigation.map((item) => (
-          <NavLink key={item.page} {...item} onNavigate={onNavigate} />
+          <div key={item.page} className={item.page === "settings" ? "mt-auto" : undefined}>
+            <NavLink {...item} onNavigate={onNavigate} />
+          </div>
         ))}
-        <div className="pt-4">
-          <NavLink page="explain" label="Explain an error" icon={MessageSquareWarning} onNavigate={onNavigate} />
-        </div>
-      </nav>
-      <div className="mt-auto px-2.5 pt-4 pb-1.5">
-        <ScanStatus />
       </div>
-    </div>
+    </nav>
   );
 }

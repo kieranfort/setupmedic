@@ -64,12 +64,12 @@ class FakeRunner(CommandRunner):
 class Machine:
     """A pretend computer. ``add`` puts an executable on its PATH."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, exist_ok: bool = False) -> None:
         self.root = root
         self.home = root / "home"
         self.bin = root / "bin"
-        self.home.mkdir(parents=True)
-        self.bin.mkdir()
+        self.home.mkdir(parents=True, exist_ok=exist_ok)
+        self.bin.mkdir(exist_ok=exist_ok)
         self.runner = FakeRunner()
         self.env = Environment(
             os="windows" if sys.platform == "win32" else "linux",

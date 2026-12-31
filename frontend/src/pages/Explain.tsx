@@ -1,9 +1,10 @@
-import { MessageCircleQuestion } from "lucide-react";
-import { type FormEvent, useId, useState } from "react";
+import { MessageCircleQuestion, Play } from "lucide-react";
+import { type FormEvent, useId, useRef, useState } from "react";
 import { Steps } from "@/components/RepairPlanView";
 import { useToast } from "@/components/Toast";
 import { Button, DocsLink, Facts, Panel, Prose, Select, TextArea } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
+import { navigate } from "@/hooks/useRoute";
 import { modifier } from "@/hooks/useShortcuts";
 import { PageLayout } from "@/layouts/PageLayout";
 import { api } from "@/services/api";
@@ -15,13 +16,28 @@ const certainty: Record<Confidence, string> = {
   possible: "Possible match",
 };
 
+/** What the server accepts. The cause is nearly always at the end. */
+const LONGEST = 200_000;
+
+const examples: { label: string; text: string }[] = [
+  {
+    label: "Missing Python package",
+    text: "Traceback (most recent call last):\n  File \"app.py\", line 1, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'",
+  },
+  { label: "Command not found", text: "zsh: command not found: node" },
+  {
+    label: "Port already in use",
+    text: "Error: listen EADDRINUSE: address already in use :::3000\n    at Server.setupListenHandle [as _listen2] (node:net:1908:16)",
+  },
+];
+
 function ExplanationView({ item }: { item: Explanation }) {
   return (
     <Panel className="p-6 max-sm:p-4">
       <article className="space-y-6">
         <header>
           <p className="font-medium text-muted">{certainty[item.confidence]}</p>
-          <h2 className="text-lg font-semibold">
+          <h2 className="mt-0.5 text-lg font-semibold">
             <Prose text={item.title} />
           </h2>
           <p className="mt-2 rounded-md bg-code px-3 py-2 font-mono text-xs break-words">{item.matched}</p>
@@ -60,24 +76,29 @@ function ExplanationView({ item }: { item: Explanation }) {
 }
 
 export function Explain() {
-  const { app, target } = useApp();
+  const { app, target, setTarget, job, runScan } = useApp();
   const toast = useToast();
   const [text, setText] = useState("");
   const [project, setProject] = useState(target ?? "");
   const [result, setResult] = useState<ExplainResult | null>(null);
   const [busy, setBusy] = useState(false);
   const field = useId();
+  // Raised by Clear, so an answer still on its way is dropped.
+  const request = useRef(0);
 
-  const submit = async (event?: FormEvent) => {
+  const submit = async (event?: FormEvent, message = text) => {
     event?.preventDefault();
-    if (!text.trim() || busy) return;
+    if (!message.trim() || busy) return;
     setBusy(true);
+    const current = ++request.current;
     try {
-      setResult(await api.explain(text, project || null));
+      const answer = await api.explain(message.slice(-LONGEST), project || null);
+      if (current === request.current) setResult(answer);
     } catch (error) {
+      if (current !== request.current) return;
       toast({ tone: "bad", message: error instanceof Error ? error.message : "The error couldn't be checked." });
     } finally {
-      setBusy(false);
+      if (current === request.current) setBusy(false);
     }
   };
 
@@ -110,7 +131,7 @@ export function Explain() {
           {app.projects.length > 0 && (
             <Select
               label="Check it against a project"
-              className="w-60"
+              className="min-w-0 flex-1 sm:max-w-64"
               value={project}
               onChange={setProject}
               options={[
@@ -123,6 +144,8 @@ export function Explain() {
             <Button
               variant="quiet"
               onClick={() => {
+                request.current++;
+                setBusy(false);
                 setText("");
                 setResult(null);
               }}
@@ -132,14 +155,51 @@ export function Explain() {
           )}
         </div>
       </form>
+      {!text && !result && (
+        <div className="mt-8">
+          <h2 className="font-semibold">Or try an example</h2>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {examples.map((example) => (
+              <Button
+                key={example.label}
+                onClick={() => {
+                  setText(example.text);
+                  void submit(undefined, example.text);
+                }}
+              >
+                {example.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       <div aria-live="polite" className="mt-8 space-y-4">
+        {result && text.length > LONGEST && (
+          <p className="text-muted">That was very long, so only the last part of it was checked.</p>
+        )}
         {result?.explanations.map((item) => (
           <ExplanationView key={item.rule_id} item={item} />
         ))}
         {result && !result.recognised && (
           <div className="flex gap-3">
             <MessageCircleQuestion size={18} className="mt-0.5 shrink-0 text-muted" aria-hidden />
-            <p className="max-w-prose">{result.message}</p>
+            <div>
+              <p className="max-w-prose">{result.message}</p>
+              {project && (
+                <Button
+                  className="mt-3"
+                  icon={Play}
+                  busy={job !== null}
+                  onClick={() => {
+                    setTarget(project);
+                    navigate("projects", project);
+                    void runScan(project);
+                  }}
+                >
+                  Diagnose the project
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>

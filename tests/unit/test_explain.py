@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -126,6 +127,23 @@ def test_project_sharpens_the_cause(tmp_path: Path, machine: Machine) -> None:
     assert "different Python" in cause()
 
 
+def test_the_steps_match_the_project(tmp_path: Path, machine: Machine) -> None:
+    def commands(app: Path) -> list[str | None]:
+        text = "ModuleNotFoundError: No module named 'httpx'"
+        found = explain(text, machine.env, inspect_project(app)).explanations[0]
+        return [step.command for step in found.next_steps]
+
+    app = copy_fixture("python-app", tmp_path / "app")
+    assert commands(app)[0] == "python3 -m venv .venv"
+    make_venv(app)
+    assert (commands(app)[0] or "").startswith("source .venv/")
+
+    (tmp_path / "uv").mkdir()
+    (tmp_path / "uv" / "pyproject.toml").write_text('[project]\nname = "a"\nversion = "1"\n')
+    (tmp_path / "uv" / "uv.lock").write_text("version = 1\n")
+    assert commands(tmp_path / "uv") == ["uv sync", "uv add httpx"]
+
+
 def test_standard_library_module_is_not_a_missing_package(tmp_path: Path, machine: Machine) -> None:
     app = copy_fixture("python-app", tmp_path / "app")
     item = explain(
@@ -142,3 +160,10 @@ def test_node_project_context(tmp_path: Path, machine: Machine) -> None:
         "Error: Cannot find module 'react'", machine.env, inspect_project(app)
     ).explanations[0]
     assert "no node_modules" in item.likely_cause
+
+
+def test_one_enormous_line_is_answered_quickly() -> None:
+    start = time.monotonic()
+    assert not explain("y" * 200_000).recognised
+    assert explain("a." * 90_000 + "\nzsh: command not found: node").recognised
+    assert time.monotonic() - start < 10

@@ -46,6 +46,12 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pyt
 npm --prefix frontend test && npm --prefix frontend run build
 ```
 
+The browser tests run the built interface in Google Chrome, on a pretend computer:
+
+```bash
+npm --prefix frontend run test:browser
+```
+
 ## Add a check
 
 1. Write a function in the matching file in `src/setupmedic/diagnostics/` and register it with `@check`. Yield a finding for each result, including the passing one.

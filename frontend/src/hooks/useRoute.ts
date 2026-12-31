@@ -20,8 +20,9 @@ export interface Route {
 
 export const href = (page: Page, item?: string | null) => `#/${page}${item ? `/${encodeURIComponent(item)}` : ""}`;
 
-export function navigate(page: Page, item?: string | null) {
-  window.location.hash = href(page, item);
+export function navigate(page: Page, item?: string | null, replace = false) {
+  if (replace) window.location.replace(href(page, item));
+  else window.location.hash = href(page, item);
 }
 
 export function parseRoute(hash: string): Route {

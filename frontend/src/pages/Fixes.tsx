@@ -68,7 +68,7 @@ export function Fixes({ item }: { item: string | null }) {
           selected={selected}
           explicit={chosen !== undefined}
           getId={(plan) => plan.id}
-          onSelect={(plan) => navigate("fixes", plan?.id)}
+          onSelect={(plan, replace) => navigate("fixes", plan?.id, replace)}
           renderItem={(plan) => {
             const Icon = plan.automatic ? WandSparkles : ListOrdered;
             return (

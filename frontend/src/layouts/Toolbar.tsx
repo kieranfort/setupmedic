@@ -1,4 +1,5 @@
-import { ChevronsUpDown, FolderClosed, FolderPlus, Laptop, Menu as MenuIcon, Play, Search } from "lucide-react";
+import { ChevronsUpDown, FolderClosed, FolderOpen, Laptop, Menu as MenuIcon, Play, Search } from "lucide-react";
+import { ProgressBar, progressText } from "@/components/ScanProgress";
 import { Button, controlHeight, cx, IconButton, Menu, MenuItem } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
 import { modifier } from "@/hooks/useShortcuts";
@@ -15,7 +16,7 @@ export function Toolbar({
   const { app, target, setTarget, job, runScan } = useApp();
   const project = app.projects.find((p) => p.path === target);
   return (
-    <div className="flex h-13 shrink-0 items-center gap-2 border-b border-line px-4 max-sm:gap-1 max-sm:px-3">
+    <header className="relative flex h-13 shrink-0 items-center gap-2 border-b border-line px-4 max-sm:gap-1 max-sm:px-3">
       <IconButton icon={MenuIcon} label="Open navigation" onClick={onOpenMenu} className="lg:hidden" />
       <Menu
         label="What to check"
@@ -25,7 +26,7 @@ export function Toolbar({
             {...props}
             className={cx(
               controlHeight,
-              "flex max-w-full min-w-0 items-center gap-2 rounded-md px-2.5 font-medium transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover",
+              "flex max-w-full min-w-0 items-center gap-2 rounded-md px-2.5 font-medium transition-colors hover:bg-hover aria-expanded:bg-hover",
             )}
           >
             {target ? (
@@ -63,7 +64,7 @@ export function Toolbar({
               ))}
               <div className="mx-2.5 my-1 h-px bg-line" />
               <MenuItem
-                icon={FolderPlus}
+                icon={FolderOpen}
                 onSelect={() => {
                   close();
                   onAddProject();
@@ -75,13 +76,16 @@ export function Toolbar({
           );
         }}
       </Menu>
-      <div className="flex-1" />
+      <p role="status" className="min-w-0 flex-1 truncate text-right text-muted max-md:sr-only">
+        {job && progressText(job)}
+      </p>
+      <div className="flex-1 md:hidden" />
       <button
         type="button"
         onClick={onOpenPalette}
         className={cx(
           controlHeight,
-          "flex items-center gap-2 rounded-md px-2.5 text-muted transition-colors duration-100 hover:bg-hover hover:text-ink",
+          "flex items-center gap-2 rounded-md px-2.5 text-muted transition-colors hover:bg-hover hover:text-ink",
         )}
       >
         <Search size={15} aria-hidden />
@@ -91,6 +95,11 @@ export function Toolbar({
       <Button icon={Play} busy={job !== null} onClick={() => runScan()}>
         {job ? "Scanning" : target ? "Diagnose" : "Scan"}
       </Button>
-    </div>
+      {job && (
+        <div className="absolute inset-x-0 -bottom-px">
+          <ProgressBar job={job} edge />
+        </div>
+      )}
+    </header>
   );
 }

@@ -82,11 +82,16 @@ def entries(c: Check, ctx: ScanContext) -> Iterable[Finding]:
             ),
         )
     if missing or repeated:
+        notes = []
+        if missing:
+            verb = "exists" if len(missing) == 1 else "exist"
+            notes.append(f"{plural(len(missing), 'folder')} no longer {verb}.")
+        if repeated:
+            notes.append(f"{plural(len(repeated), 'entry is', 'entries are')} repeated.")
         yield c.finding(
             Status.WARNING,
             "PATH has leftover entries",
-            f"{plural(len(missing), 'folder')} no longer {'exists' if len(missing) == 1 else 'exist'}, "
-            f"and {plural(len(repeated), 'entry is', 'entries are')} repeated.",
+            " ".join(notes),
             key="stale",
             severity=Severity.INFO,
             evidence=(missing + repeated)[:12],

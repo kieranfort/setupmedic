@@ -22,6 +22,7 @@ class Settings(BaseModel):
     redact_reports: bool = True
     history_enabled: bool = True
     history_retention_days: int = Field(default=90, ge=0, le=3650)  # 0 keeps everything.
+    single_key_shortcuts: bool = True
     onboarding_complete: bool = False
 
 

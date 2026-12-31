@@ -19,8 +19,9 @@ export const cx = (...names: (string | false | null | undefined)[]) => names.fil
 const variants = {
   primary: "bg-accent-fill text-white hover:bg-accent-fill-hover",
   secondary: "border border-line-strong bg-surface text-ink hover:bg-hover",
-  quiet: "text-ink hover:bg-hover",
+  quiet: "quiet text-muted hover:bg-hover hover:text-ink",
   danger: "border border-line-strong bg-surface text-bad hover:bg-bad-soft",
+  "danger-solid": "bg-bad-fill text-white hover:bg-bad-fill-hover",
 };
 
 export const controlHeight = "h-8";
@@ -49,7 +50,7 @@ export function Button({
       className={cx(
         controlHeight,
         "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-3 font-medium whitespace-nowrap select-none",
-        "transition-[background-color,transform] duration-100 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+        "transition-[background-color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         className,
       )}
@@ -73,7 +74,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors duration-100",
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors",
         "hover:bg-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
@@ -144,7 +145,7 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   return (
     <div className="mb-2.5 flex min-h-7 items-center justify-between gap-4">
       <h2 className="text-lg font-semibold">{children}</h2>
-      {aside}
+      {aside && <div className="[&>.quiet]:-mr-3">{aside}</div>}
     </div>
   );
 }
@@ -232,7 +233,7 @@ export function Empty({
 
 export function Loading({ label }: { label: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 py-16 text-muted">
+    <div role="status" className="animate-wait flex items-center justify-center gap-2 py-16 text-muted">
       <Spinner />
       {label}
     </div>
@@ -251,7 +252,7 @@ export function Notice({ tone, children }: { tone: "ok" | "warn" | "bad"; childr
 // Inputs
 
 const field =
-  "rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted transition-colors duration-100";
+  "rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted transition-colors hover:border-muted";
 
 export function TextInput({ className, ...props }: ComponentProps<"input">) {
   return <input className={cx(field, controlHeight, "w-full px-2.5", className)} {...props} />;
@@ -259,6 +260,15 @@ export function TextInput({ className, ...props }: ComponentProps<"input">) {
 
 export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cx(field, "w-full px-3 py-2.5", className)} {...props} />;
+}
+
+/** Cut from the start when it doesn't fit, because the end is what tells paths apart. */
+export function PathText({ path, className }: { path: string; className?: string }) {
+  return (
+    <span title={path || undefined} className={cx("truncate text-left font-mono text-xs text-muted [direction:rtl]", className)}>
+      <bdi>{path}</bdi>
+    </span>
+  );
 }
 
 export function SearchInput({
@@ -351,7 +361,7 @@ export function Segmented<T extends string>({
         <label
           key={option.value}
           className={cx(
-            "flex items-center rounded-[5px] px-2.5 whitespace-nowrap transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+            "flex items-center rounded-[6px] px-2.5 whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent",
             option.value === value ? "bg-raised font-medium shadow-[0_1px_2px_rgb(0_0_0/0.12)]" : "text-muted hover:text-ink",
           )}
         >
@@ -389,13 +399,13 @@ export function Switch({
       aria-describedby={describedBy}
       onClick={() => onChange(!checked)}
       className={cx(
-        "relative h-5.5 w-9.5 shrink-0 rounded-full transition-colors duration-150",
+        "relative h-5.5 w-9.5 shrink-0 rounded-full transition-colors",
         checked ? "bg-accent-fill" : "bg-line-strong",
       )}
     >
       <span
         className={cx(
-          "absolute top-0.5 left-0.5 size-4.5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-150",
+          "absolute top-0.5 left-0.5 size-4.5 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform",
           checked && "translate-x-4",
         )}
       />
@@ -432,12 +442,11 @@ export function Menu({
         if (event.key === "Escape") root.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
       }
       const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-      if (step) {
-        event.preventDefault();
-        const all = items();
-        const next = all.indexOf(document.activeElement as HTMLElement) + step;
-        all.at(next % all.length)?.focus();
-      }
+      const all = items();
+      if (step) all.at((all.indexOf(document.activeElement as HTMLElement) + step) % all.length)?.focus();
+      if (event.key === "Home") all[0]?.focus();
+      if (event.key === "End") all.at(-1)?.focus();
+      if (step || event.key === "Home" || event.key === "End") event.preventDefault();
     };
     document.addEventListener("pointerdown", press);
     document.addEventListener("keydown", key);

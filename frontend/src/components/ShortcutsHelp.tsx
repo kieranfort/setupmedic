@@ -5,7 +5,7 @@ const shortcuts: [string, string][] = [
   [`${modifier}K`, "Search everything"],
   ["R", "Scan what's selected"],
   ["E", "Explain an error"],
-  ["1 to 7", "Go to a page in the sidebar"],
+  ["1 to 8", "Go to a page in the sidebar"],
   ["/", "Search the current page"],
   ["↑ and ↓", "Move through a list"],
   ["?", "Show this list"],
@@ -22,6 +22,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-muted">You can turn the single-key ones off in Settings.</p>
     </Dialog>
   );
 }

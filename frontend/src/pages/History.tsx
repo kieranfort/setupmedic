@@ -11,7 +11,7 @@ import { navigate } from "@/hooks/useRoute";
 import { PageLayout } from "@/layouts/PageLayout";
 import { FindingBrowser } from "@/pages/Diagnostics";
 import { api, HISTORY_PAGE } from "@/services/api";
-import { basename, clockTime, dayLabel } from "@/services/format";
+import { clockTime, dayLabel, projectName } from "@/services/format";
 import type { FindingRef, RepairOutcome, RepairRecord, ScanKind, ScanSummary } from "@/types";
 
 function byDay<T>(items: T[], time: (item: T) => string): [string, T[]][] {
@@ -38,23 +38,23 @@ function Changes({ refs, resolved }: { refs: FindingRef[]; resolved: boolean }) 
 
 function Timeline({ scans }: { scans: ScanSummary[] }) {
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       {byDay(scans, (scan) => scan.started_at).map(([day, items]) => (
         <section key={day}>
-          <h2 className="mb-2 font-semibold">{day}</h2>
+          <h2 className="mb-2.5 text-lg font-semibold">{day}</h2>
           <Panel className="divide-y divide-line overflow-hidden">
             {items.map((scan) => (
               <button
                 key={scan.id}
                 type="button"
                 onClick={() => navigate("history", scan.id)}
-                className="flex w-full items-start gap-4 px-4 py-3 text-left transition-colors duration-75 hover:bg-hover focus-visible:-outline-offset-2"
+                className="flex w-full items-start gap-4 px-4 py-3 text-left transition-colors hover:bg-hover focus-visible:-outline-offset-2"
               >
                 <time dateTime={scan.started_at} className="w-16 shrink-0 text-muted tabular-nums">
                   {clockTime(scan.started_at)}
                 </time>
                 <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="flex flex-wrap items-center justify-between gap-x-4">
                     <span className="truncate font-medium">{scan.kind === "system" ? "This computer" : scan.name}</span>
                     <CountsLine counts={scan.counts} />
                   </span>
@@ -80,7 +80,7 @@ const outcomes: Record<RepairOutcome, { label: string; colour: string }> = {
 
 function Repairs() {
   const { data, error, reload } = useAsync("repairs", api.repairs);
-  const { runScan } = useApp();
+  const { app, runScan } = useApp();
   const toast = useToast();
   const [undoing, setUndoing] = useState<RepairRecord | null>(null);
   const undo = async (record: RepairRecord) => {
@@ -105,10 +105,10 @@ function Repairs() {
     );
   }
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       {byDay(data, (record) => record.created_at).map(([day, records]) => (
         <section key={day}>
-          <h2 className="mb-2 font-semibold">{day}</h2>
+          <h2 className="mb-2.5 text-lg font-semibold">{day}</h2>
           <Panel className="divide-y divide-line">
             {records.map((record) => (
               <div key={record.id} className="flex items-start gap-4 px-4 py-3">
@@ -117,7 +117,7 @@ function Repairs() {
                 </time>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
-                    {record.title} in {basename(record.project_path)}
+                    {record.title} in {projectName(record.project_path, app.projects)}
                   </p>
                   <p className="break-words text-muted">
                     <span className={`font-medium ${outcomes[record.outcome].colour}`}>
@@ -157,14 +157,13 @@ function PastScan({ id }: { id: string }) {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const back = (
-    <Button variant="quiet" icon={ArrowLeft} className="-ml-3" onClick={() => navigate("history")}>
+    <Button variant="quiet" icon={ArrowLeft} onClick={() => navigate("history")}>
       All scans
     </Button>
   );
   if (error || !scan) {
     return (
-      <PageLayout title="Past scan">
-        {back}
+      <PageLayout title="Past scan" actions={back}>
         {error ? <Notice tone="bad">{error}</Notice> : <Loading label="Loading the scan" />}
       </PageLayout>
     );
@@ -180,6 +179,7 @@ function PastScan({ id }: { id: string }) {
       }
       actions={
         <>
+          {back}
           <Button icon={FileOutput} onClick={() => setExporting(true)}>
             Export report
           </Button>
@@ -187,8 +187,7 @@ function PastScan({ id }: { id: string }) {
         </>
       }
     >
-      <div className="mb-3">{back}</div>
-      <FindingBrowser scan={scan} selectedId={selected} onSelect={setSelected} withRepairs={false} />
+      <FindingBrowser scan={scan} selectedId={selected} onSelect={(id) => setSelected(id)} withRepairs={false} />
       {exporting && <ExportReport scan={scan} onClose={() => setExporting(false)} />}
       {deleting && (
         <ConfirmDialog
@@ -236,7 +235,7 @@ function Scans() {
   };
   return (
     <>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         <SearchInput label="Search projects and findings" value={query} onChange={setQuery} className="min-w-52 flex-1" />
         <Select
           label="Kind of scan"

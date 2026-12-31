@@ -2,10 +2,10 @@ import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { StatusIcon } from "@/components/Status";
-import { useToast } from "@/components/Toast";
-import { Button, Command, Diff, Facts, Prose } from "@/components/ui";
+import { Button, Command, Diff, Facts, Notice, Prose } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
-import { api } from "@/services/api";
+import { api, ApiError } from "@/services/api";
+import { insideProject, projectName } from "@/services/format";
 import type { RepairPlan, RepairRecord, RepairStep, Status } from "@/types";
 
 export function Steps({ steps }: { steps: RepairStep[] }) {
@@ -93,17 +93,30 @@ export function RepairOutcomeView({ record }: { record: RepairRecord }) {
   );
 }
 
+function Affected({ plan, projectPath }: { plan: RepairPlan; projectPath: string | null }) {
+  if (!plan.affected.length) return "Nothing in the project";
+  return (
+    <span className="flex flex-wrap gap-x-3">
+      {plan.affected.map((path) => (
+        <span key={path} title={path} className="font-mono text-xs leading-[1.75]">
+          {insideProject(path, projectPath)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function PlanView({ plan, projectPath }: { plan: RepairPlan; projectPath: string | null }) {
-  const { app } = useApp();
+  const { app, job } = useApp();
   const [approving, setApproving] = useState(false);
   return (
     <article className="space-y-5">
       <header>
         <p className="font-medium text-muted">{plan.automatic ? "Can be done for you" : "Steps for you to follow"}</p>
-        <h2 className="text-lg font-semibold">
+        <h2 className="mt-0.5 text-lg font-semibold">
           <Prose text={plan.title} />
         </h2>
-        <p className="mt-2 max-w-prose">
+        <p className="mt-2.5 max-w-prose">
           <Prose text={plan.explanation} />
         </p>
       </header>
@@ -118,7 +131,7 @@ export function PlanView({ plan, projectPath }: { plan: RepairPlan; projectPath:
       <Facts
         items={[
           { label: "Fixes", value: <Prose text={plan.problem} /> },
-          { label: "Changes", value: plan.affected.join(", ") || "Nothing in the project" },
+          { label: "Changes", value: <Affected plan={plan} projectPath={projectPath} /> },
           { label: "Effect", value: plan.consequences },
           { label: "To undo", value: <Prose text={plan.reversibility} /> },
           { label: "How it's checked", value: <Prose text={plan.verification} /> },
@@ -126,7 +139,7 @@ export function PlanView({ plan, projectPath }: { plan: RepairPlan; projectPath:
       />
       {plan.automatic && projectPath && (
         <div className="space-y-2">
-          <Button variant="primary" disabled={!app.can_repair} onClick={() => setApproving(true)}>
+          <Button variant="primary" disabled={!app.can_repair || job !== null} onClick={() => setApproving(true)}>
             Make this change…
           </Button>
           {!app.can_repair && (
@@ -150,9 +163,9 @@ export function ApproveDialog({
   projectPath: string;
   onClose: () => void;
 }) {
-  const { acceptScan, runScan } = useApp();
-  const toast = useToast();
-  const [state, setState] = useState<"review" | "working" | "done">("review");
+  const { app, acceptScan, runScan } = useApp();
+  const [state, setState] = useState<"review" | "working" | "done" | "refused">("review");
+  const [refusal, setRefusal] = useState({ title: "", message: "" });
   const [result, setResult] = useState<Awaited<ReturnType<typeof api.applyRepair>> | null>(null);
 
   const close = () => {
@@ -166,11 +179,37 @@ export function ApproveDialog({
       setResult(await api.applyRepair(projectPath, plan));
       setState("done");
     } catch (error) {
-      toast({ tone: "bad", message: error instanceof Error ? error.message : "The repair didn't start." });
-      onClose();
-      void runScan(projectPath);
+      // Only the app's own refusal proves nothing happened. A lost connection doesn't.
+      const refused = error instanceof ApiError && error.status >= 400 && error.status < 500;
+      setRefusal({
+        title: refused ? "Nothing was changed" : "The result isn't known",
+        message: `${error instanceof Error ? error.message : "Something went wrong."}${
+          refused ? "" : " The repair may have been made. Diagnose the project again to find out."
+        }`,
+      });
+      setState("refused");
     }
   };
+
+  if (state === "refused") {
+    const again = () => {
+      onClose();
+      void runScan(projectPath);
+    };
+    return (
+      <Dialog
+        title={refusal.title}
+        onClose={again}
+        footer={
+          <Button variant="primary" onClick={again}>
+            Diagnose again
+          </Button>
+        }
+      >
+        <Notice tone="warn">{refusal.message}</Notice>
+      </Dialog>
+    );
+  }
 
   if (state === "done" && result) {
     return (
@@ -208,7 +247,8 @@ export function ApproveDialog({
         <Preview plan={plan} />
         <Facts
           items={[
-            { label: "Changes", value: plan.affected.join(", ") || "Nothing in the project" },
+            { label: "Project", value: projectName(projectPath, app.projects) },
+            { label: "Changes", value: <Affected plan={plan} projectPath={projectPath} /> },
             { label: "Effect", value: plan.consequences },
             { label: "To undo", value: <Prose text={plan.reversibility} /> },
           ]}

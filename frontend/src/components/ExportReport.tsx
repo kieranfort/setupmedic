@@ -2,7 +2,7 @@ import { Copy, Download } from "lucide-react";
 import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { useToast } from "@/components/Toast";
-import { Button, Segmented, Switch } from "@/components/ui";
+import { Button, Notice, Segmented, Switch } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
 import { api } from "@/services/api";
 import type { ReportFormat, Scan } from "@/types";
@@ -19,17 +19,26 @@ export function ExportReport({ scan, onClose }: { scan: Scan; onClose: () => voi
   const [format, setFormat] = useState<ReportFormat>("html");
   const [redact, setRedact] = useState(app.settings.redact_reports);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const label = useId();
   const description = useId();
 
   const run = async (use: (report: { text: string; name: string }) => Promise<void> | void, message: string) => {
     setBusy(true);
+    setError(null);
     try {
       await use(await api.report(scan.id, format, redact));
       toast({ tone: "ok", message });
       onClose();
-    } catch (error) {
-      toast({ tone: "bad", message: error instanceof Error ? error.message : "The report couldn't be created." });
+    } catch (problem) {
+      const denied = problem instanceof DOMException;
+      setError(
+        denied
+          ? "Your browser didn't allow copying. Download the report instead."
+          : problem instanceof Error
+            ? problem.message
+            : "The report couldn't be created.",
+      );
       setBusy(false);
     }
   };
@@ -57,7 +66,7 @@ export function ExportReport({ scan, onClose }: { scan: Scan; onClose: () => voi
         </>
       }
     >
-      <div className="mt-2">
+      <div className="mt-1">
         <Segmented
           label="Format"
           value={format}
@@ -81,6 +90,11 @@ export function ExportReport({ scan, onClose }: { scan: Scan; onClose: () => voi
         </div>
         <Switch checked={redact} onChange={setRedact} labelledBy={label} describedBy={description} />
       </div>
+      {error && (
+        <div className="mt-5">
+          <Notice tone="bad">{error}</Notice>
+        </div>
+      )}
     </Dialog>
   );
 }

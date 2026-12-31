@@ -186,7 +186,7 @@ test("an error message is explained, including against a project", async () => {
 test("the keyboard opens pages, search and scans, but not while typing", async () => {
   const { sent } = open();
   await heading(/shop/);
-  await user.keyboard("2");
+  await user.keyboard("3");
   await heading("Environment");
   await user.keyboard("/");
   const search = screen.getByRole("searchbox", { name: "Find a tool" });

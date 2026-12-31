@@ -1,11 +1,11 @@
-import { Boxes, ChevronRight, Play } from "lucide-react";
+import { Boxes, ChevronRight, Play, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { StatusIcon } from "@/components/Status";
-import { Button, CopyButton, cx, DocsLink, Empty, Panel, Prose, SearchInput, SectionTitle } from "@/components/ui";
+import { Button, CopyButton, cx, DocsLink, Empty, Panel, PathText, Prose, SearchInput, SectionTitle } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
 import { navigate } from "@/hooks/useRoute";
 import { PageLayout } from "@/layouts/PageLayout";
-import { isProblem, relativeTime } from "@/services/format";
+import { isProblem, plural, relativeTime } from "@/services/format";
 import type { Finding, Tool, ToolGroup, ToolState } from "@/types";
 
 const groups: { id: ToolGroup; title: string }[] = [
@@ -17,7 +17,7 @@ const groups: { id: ToolGroup; title: string }[] = [
 ];
 
 const states: Record<ToolState, { label: string; colour: string }> = {
-  installed: { label: "Installed", colour: "text-ok" },
+  installed: { label: "Installed", colour: "text-muted" },
   not_on_path: { label: "Not on PATH", colour: "text-warn" },
   broken: { label: "Not working", colour: "text-bad" },
   not_found: { label: "Not installed", colour: "text-muted" },
@@ -28,6 +28,28 @@ const concerns = (finding: Finding, tool: Tool) =>
   isProblem(finding) &&
   (finding.id.endsWith(`:${tool.id}`) || ["lifecycle", "installed"].some((c) => finding.check_id === `${tool.id}.${c}`));
 
+/** Tools that aren't installed are rarely a problem, so they take one line. */
+function Missing({ tools }: { tools: Tool[] }) {
+  return (
+    <details className="group border-t border-line first:border-t-0">
+      <summary className="flex list-none items-center gap-3 px-4 py-2.5 text-muted transition-colors hover:bg-hover focus-visible:-outline-offset-2">
+        <ChevronRight size={14} className="shrink-0 transition-transform group-open:rotate-90" aria-hidden />
+        <span className="min-w-0">Not installed: {tools.map((tool) => tool.name).join(", ")}</span>
+      </summary>
+      <ul className="flex flex-wrap gap-x-5 gap-y-1.5 pr-4 pb-4 pl-11">
+        {tools.map(
+          (tool) =>
+            tool.homepage && (
+              <li key={tool.id}>
+                <DocsLink url={tool.homepage}>Get {tool.name}</DocsLink>
+              </li>
+            ),
+        )}
+      </ul>
+    </details>
+  );
+}
+
 function ToolRow({ tool, problems }: { tool: Tool; problems: Finding[] }) {
   const { setTarget } = useApp();
   const missing = tool.state === "not_found";
@@ -35,23 +57,25 @@ function ToolRow({ tool, problems }: { tool: Tool; problems: Finding[] }) {
   const state = states[tool.state];
   return (
     <details className="group border-t border-line first:border-t-0">
-      <summary className="grid list-none grid-cols-[1rem_minmax(7rem,9rem)_minmax(4.5rem,7rem)_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-75 hover:bg-hover focus-visible:-outline-offset-2 max-sm:grid-cols-[1rem_minmax(0,1fr)_auto_auto]">
+      <summary className="grid list-none grid-cols-[1rem_minmax(7rem,9rem)_minmax(4.5rem,7rem)_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hover focus-visible:-outline-offset-2 max-sm:grid-cols-[1rem_minmax(0,1fr)_auto_auto]">
         <ChevronRight
           size={14}
-          className="text-muted transition-transform duration-150 group-open:rotate-90"
+          className="text-muted transition-transform group-open:rotate-90"
           aria-hidden
         />
         <span className={cx("font-medium", missing && "text-muted")}>{tool.name}</span>
         <span className="truncate tabular-nums">{tool.version}</span>
-        <span className="truncate font-mono text-xs text-muted max-sm:hidden" title={where}>
-          {where}
-        </span>
-        <span className={cx("inline-flex items-center gap-2 whitespace-nowrap", state.colour)}>
-          {problems.length > 0 && <StatusIcon status="warning" size={14} />}
-          {state.label}
-        </span>
+        <PathText path={where ?? ""} className="max-sm:hidden" />
+        {problems.length > 0 && tool.state === "installed" ? (
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-warn">
+            <TriangleAlert size={14} aria-hidden />
+            {plural(problems.length, "warning")}
+          </span>
+        ) : (
+          <span className={cx("whitespace-nowrap", state.colour)}>{state.label}</span>
+        )}
       </summary>
-      <div className="space-y-4 pr-4 pb-4 pl-11">
+      <div className="space-y-4 pt-1.5 pr-4 pb-4 pl-11 max-sm:pl-4">
         {tool.note && (
           <p>
             <Prose text={tool.note} />
@@ -137,7 +161,7 @@ export function Environment() {
           {about}. Checked {relativeTime(systemScan.started_at).toLowerCase()}.
         </>
       }
-      actions={<SearchInput label="Find a tool" value={query} onChange={setQuery} className="w-52" />}
+      actions={<SearchInput label="Find a tool" value={query} onChange={setQuery} className="w-56 max-sm:w-full" />}
     >
       <div className="space-y-8">
         {groups.map((group) => {
@@ -145,22 +169,24 @@ export function Environment() {
             .filter((tool) => tool.group === group.id)
             .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
           if (!tools.length) return null;
+          const missing = words ? [] : tools.filter((tool) => tool.state === "not_found");
           return (
             <section key={group.id}>
               <SectionTitle>{group.title}</SectionTitle>
               <Panel className="overflow-hidden">
-                {tools.map((tool) => (
+                {tools.filter((tool) => !missing.includes(tool)).map((tool) => (
                   <ToolRow
                     key={tool.id}
                     tool={tool}
                     problems={systemScan.findings.filter((finding) => concerns(finding, tool))}
                   />
                 ))}
+                {missing.length > 0 && <Missing tools={missing} />}
               </Panel>
             </section>
           );
         })}
-        {!visible.length && <p className="text-muted">No supported tool is called “{query}”.</p>}
+        {!visible.length && <p className="text-muted">No tool matches “{query}”. SetupMedic looks for {systemScan.tools.length} of the most common ones.</p>}
       </div>
     </PageLayout>
   );

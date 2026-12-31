@@ -1,4 +1,4 @@
-import type { Confidence, Scan, Severity, Status } from "@/types";
+import type { Confidence, SavedProject, Scan, Severity, Status } from "@/types";
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
@@ -50,5 +50,15 @@ export const confidenceLabels: Record<Confidence, string> = {
 export const isProblem = (finding: { status: Status }) => finding.status === "failed" || finding.status === "warning";
 
 export const problemCount = (scan: Scan) => scan.counts.failed + scan.counts.warning;
+
+/** A path inside the project, without the part everyone already knows. */
+export function insideProject(path: string, project: string | null) {
+  const inside = project && path.startsWith(project) ? path.slice(project.length).replace(/^[\\/]/, "") : "";
+  return inside || path;
+}
+
+/** What the project calls itself, or its folder if it isn't in the list. */
+export const projectName = (path: string, projects: SavedProject[]) =>
+  projects.find((project) => project.path === path)?.name ?? basename(path);
 
 export const basename = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;

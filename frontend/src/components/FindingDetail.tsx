@@ -12,6 +12,17 @@ function asText(finding: Finding): string {
     .replaceAll("`", "");
 }
 
+/** "High severity", and how sure the check is when it isn't certain. */
+export function Seriousness({ finding }: { finding: Finding }) {
+  if (!isProblem(finding)) return null;
+  return (
+    <span className="text-muted">
+      {severityLabels[finding.severity]} severity
+      {finding.confidence !== "confirmed" && `, ${confidenceLabels[finding.confidence].toLowerCase()}`}
+    </span>
+  );
+}
+
 export function FindingBody({
   finding,
   plan,
@@ -21,7 +32,6 @@ export function FindingBody({
   plan?: RepairPlan;
   onShowPlan?: (plan: RepairPlan) => void;
 }) {
-  const problem = isProblem(finding);
   return (
     <div className="space-y-5">
       <p>
@@ -64,11 +74,6 @@ export function FindingBody({
           {finding.docs_url && <DocsLink url={finding.docs_url} />}
         </div>
       )}
-      {problem && (
-        <p className="text-xs text-muted">
-          {confidenceLabels[finding.confidence]}, {severityLabels[finding.severity].toLowerCase()} severity
-        </p>
-      )}
     </div>
   );
 }
@@ -77,10 +82,13 @@ export function FindingDetail(props: Parameters<typeof FindingBody>[0]) {
   const { finding } = props;
   return (
     <article>
-      <header className="mb-3 flex items-start justify-between gap-3">
+      <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <StatusText status={finding.status} />
-          <h2 className="text-lg font-semibold">
+          <p className="flex flex-wrap gap-x-2">
+            <StatusText status={finding.status} />
+            <Seriousness finding={finding} />
+          </p>
+          <h2 className="mt-0.5 text-lg font-semibold">
             <Prose text={finding.title} />
           </h2>
         </div>

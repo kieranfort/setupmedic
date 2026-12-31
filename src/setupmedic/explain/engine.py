@@ -22,6 +22,7 @@ from setupmedic.fixes.guidance import activate_command
 from setupmedic.project.facts import ProjectFacts
 
 MAX_INPUT = 200_000
+_MAX_LINE = 2_000
 _MAX_RESULTS = 3
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 _ORDER = {Confidence.CONFIRMED: 0, Confidence.PROBABLE: 1, Confidence.POSSIBLE: 2}
@@ -161,12 +162,46 @@ def _project_context(
     return evidence, None
 
 
+# How each manager installs what's listed, and adds something that isn't.
+_MANAGERS = {
+    "uv": ("uv sync", "uv add"),
+    "poetry": ("poetry install", "poetry add"),
+    "pdm": ("pdm install", "pdm add"),
+}
+
+
+def _fixes(
+    rule: Rule, values: dict[str, str], env: Environment, facts: ProjectFacts | None
+) -> tuple[Step, ...]:
+    """The rule's steps, adjusted to what the project actually has."""
+    if rule.id != "python.module_not_found" or not facts or not facts.python:
+        return rule.next_steps
+    if commands := _MANAGERS.get(facts.python.manager.lower()):
+        install, add = commands
+        return (
+            ("Install the project's packages", install),
+            ("If it's still missing, add it to the project", f"{add} {{package}}"),
+        )
+    venv = facts.python.venv
+    if not venv:
+        return (("Create a virtual environment", "{python} -m venv .venv"), *rule.next_steps)
+    if not venv.usable:
+        return (
+            ("Repair the broken environment first. Fixes has the steps", None),
+            *rule.next_steps,
+        )
+    values["activate"] = activate_command(env, venv.name)
+    return rule.next_steps
+
+
 def explain(
     text: str, env: Environment | None = None, facts: ProjectFacts | None = None
 ) -> ExplainResult:
     env = env or Environment.current()
     # Errors are usually at the end, so keep the end when input is too long.
     text = _ANSI.sub("", text[-MAX_INPUT:]).replace("\r\n", "\n")
+    # Matching slows down with the square of a line's length.
+    text = "\n".join(line[:_MAX_LINE] for line in text.split("\n"))
     if not text.strip():
         return ExplainResult(recognised=False, message="Paste an error message to explain.")
 
@@ -193,7 +228,7 @@ def explain(
                 likely_cause=cause or _fill(rule.likely_cause, values),
                 why=_fill(rule.why, values),
                 verify=_steps(rule.verify, values),
-                next_steps=_steps(rule.next_steps, values),
+                next_steps=_steps(_fixes(rule, values, env, facts), values),
                 context=evidence,
                 docs_url=rule.docs_url,
             )

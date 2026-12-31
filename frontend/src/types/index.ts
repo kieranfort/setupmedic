@@ -121,6 +121,7 @@ export interface Settings {
   redact_reports: boolean;
   history_enabled: boolean;
   history_retention_days: number;
+  single_key_shortcuts: boolean;
   onboarding_complete: boolean;
 }
 

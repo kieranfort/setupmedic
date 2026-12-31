@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { ConfirmDialog } from "@/components/Dialog";
 import { useToast } from "@/components/Toast";
-import { Button, Facts, Panel, SectionTitle, Segmented, Select, Switch } from "@/components/ui";
+import { Button, Facts, Panel, Segmented, Select, Switch } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
 import { useAsync } from "@/hooks/useAsync";
 import { PageLayout } from "@/layouts/PageLayout";
@@ -21,7 +21,7 @@ function Row({
   const labelledBy = useId();
   const describedBy = useId();
   return (
-    <div className="flex items-center justify-between gap-6 px-4 py-3 max-sm:flex-wrap">
+    <div className="flex items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3">
       <div className="min-w-0">
         <p id={labelledBy} className="font-medium">
           {title}
@@ -32,16 +32,19 @@ function Row({
           </p>
         )}
       </div>
-      {control({ labelledBy, describedBy })}
+      <div className="shrink-0">{control({ labelledBy, describedBy })}</div>
     </div>
   );
 }
 
+/** Names sit beside their settings when there's room. */
+const section = "grid gap-x-10 gap-y-2.5 lg:grid-cols-[10rem_minmax(0,1fr)]";
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
-      <SectionTitle>{title}</SectionTitle>
-      <Panel className="divide-y divide-line">{children}</Panel>
+    <section className={section}>
+      <h2 className="text-lg font-semibold lg:pt-2.5">{title}</h2>
+      <Panel className="min-w-0 divide-y divide-line">{children}</Panel>
     </section>
   );
 }
@@ -90,8 +93,8 @@ export function SettingsPage() {
   const [clearing, setClearing] = useState(false);
   const off = settings.disabled_checks.length;
   return (
-    <PageLayout title="Settings">
-      <div className="max-w-3xl space-y-9">
+    <PageLayout title="Settings" description="Changes are saved as you make them.">
+      <div className="space-y-9">
         <Section title="Appearance">
           <Row
             title="Theme"
@@ -105,6 +108,20 @@ export function SettingsPage() {
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
                 ]}
+              />
+            )}
+          />
+        </Section>
+
+        <Section title="Keyboard">
+          <Row
+            title="Single-key shortcuts"
+            description="Such as R to scan and / to search. Press ? to see them all."
+            control={(ids) => (
+              <Switch
+                {...ids}
+                checked={settings.single_key_shortcuts}
+                onChange={(single_key_shortcuts) => updateSettings({ single_key_shortcuts })}
               />
             )}
           />
@@ -148,7 +165,7 @@ export function SettingsPage() {
             )}
           />
           <details className="group">
-            <summary className="flex list-none items-center justify-between gap-6 px-4 py-3 transition-colors duration-75 hover:bg-hover focus-visible:-outline-offset-2">
+            <summary className="flex list-none items-center justify-between gap-6 px-4 py-3 transition-colors hover:bg-hover focus-visible:-outline-offset-2">
               <span>
                 <span className="block font-medium">Choose which checks run</span>
                 <span className="text-muted">
@@ -158,7 +175,7 @@ export function SettingsPage() {
               </span>
               <ChevronRight
                 size={16}
-                className="shrink-0 text-muted transition-transform duration-150 group-open:rotate-90"
+                className="shrink-0 text-muted transition-transform group-open:rotate-90"
                 aria-hidden
               />
             </summary>
@@ -233,8 +250,9 @@ export function SettingsPage() {
           />
         </Section>
 
-        <section>
-          <SectionTitle>About</SectionTitle>
+        <section className={section}>
+          <h2 className="text-lg font-semibold">About</h2>
+          <div className="lg:pt-0.5">
           <Facts
             items={[
               { label: "Version", value: app.version },
@@ -245,6 +263,7 @@ export function SettingsPage() {
           <Button className="mt-4" onClick={() => updateSettings({ onboarding_complete: false })}>
             Show the introduction again
           </Button>
+          </div>
         </section>
       </div>
       {clearing && (

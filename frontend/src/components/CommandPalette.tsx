@@ -1,8 +1,9 @@
-import { FolderClosed, FolderPlus, Laptop, type LucideIcon, MessageSquareWarning, Play, Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { FolderClosed, FolderOpen, Laptop, type LucideIcon, Play, Search } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
 import { StatusIcon } from "@/components/Status";
 import { cx } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
+import { useModal } from "@/hooks/useModal";
 import { navigate } from "@/hooks/useRoute";
 import { navigation } from "@/layouts/Sidebar";
 import { isProblem } from "@/services/format";
@@ -25,17 +26,12 @@ export function CommandPalette({ onClose, onAddProject }: { onClose: () => void;
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useId();
 
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
+  useModal(dialog);
 
   const items = useMemo<Item[]>(() => {
     const all: Item[] = [
       { id: "scan", label: target ? "Diagnose this project" : "Scan this computer", group: "Actions", icon: Play, run: () => void runScan() },
-      { id: "add", label: "Choose a project…", group: "Actions", icon: FolderPlus, run: onAddProject },
-      { id: "explain", label: "Explain an error", group: "Actions", icon: MessageSquareWarning, run: () => navigate("explain") },
+      { id: "add", label: "Choose a project…", group: "Actions", icon: FolderOpen, run: onAddProject },
       ...navigation.map(({ page, label, icon }) => ({
         id: `page-${page}`,
         label,
@@ -101,7 +97,7 @@ export function CommandPalette({ onClose, onAddProject }: { onClose: () => void;
         onClose();
       }}
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
-      className="mx-auto mt-[14vh] mb-auto w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg bg-raised p-0 text-ink shadow-float sm:max-w-lg"
+      className="mx-auto mt-[14vh] mb-auto w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-raised p-0 text-ink shadow-float sm:max-w-lg"
     >
       <div className="flex items-center gap-2.5 border-b border-line px-4">
         <Search size={16} className="shrink-0 text-muted" aria-hidden />

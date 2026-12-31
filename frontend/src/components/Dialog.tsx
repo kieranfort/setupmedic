@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { Button, cx, IconButton } from "@/components/ui";
+import { useModal } from "@/hooks/useModal";
 
 /** The browser's own modal dialog, which traps focus and returns it on close. */
 export function Dialog({
@@ -21,13 +22,9 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    // Otherwise the close button is focused first.
-    dialog?.focus();
-    return () => dialog?.close();
-  }, []);
+  useModal(ref);
+  // Otherwise the close button is focused first.
+  useEffect(() => ref.current?.focus(), []);
   return (
     <dialog
       ref={ref}
@@ -41,13 +38,13 @@ export function Dialog({
         if (event.target === event.currentTarget && !busy) onClose();
       }}
       className={cx(
-        "m-auto outline-none max-h-[85vh] w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg bg-raised p-0 text-ink shadow-float",
+        "m-auto outline-none max-h-[85vh] w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-raised p-0 text-ink shadow-float",
         wide ? "sm:max-w-xl" : "sm:max-w-md",
       )}
     >
       <div className="flex max-h-[85vh] flex-col">
-        <header className="flex items-center justify-between gap-4 pt-4 pr-3 pb-1 pl-5">
-          <h2 id={heading} className="text-lg font-semibold">
+        <header className="flex items-start justify-between gap-4 pt-4 pr-3 pb-2 pl-5">
+          <h2 id={heading} className="min-w-0 pt-0.5 text-lg font-semibold break-words">
             {title}
           </h2>
           <IconButton icon={X} label="Close" onClick={onClose} disabled={busy} />
@@ -82,7 +79,7 @@ export function ConfirmDialog({
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button
-            variant={danger ? "danger" : "primary"}
+            variant={danger ? "danger-solid" : "primary"}
             onClick={() => {
               onClose();
               onConfirm();

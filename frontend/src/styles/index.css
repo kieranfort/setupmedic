@@ -28,6 +28,8 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-bad-fill: var(--bad-fill);
+  --color-bad-fill-hover: var(--bad-fill-hover);
   --color-scrim: var(--scrim);
 
   --font-sans: var(--font-interface);
@@ -50,8 +52,12 @@
   --text-2xl--letter-spacing: -0.022em;
 
   --radius-sm: 4px;
-  --radius-md: 7px;
-  --radius-lg: 11px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --default-transition-duration: 140ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
   --shadow-panel: var(--panel-shadow);
   --shadow-float: var(--float-shadow);
 }
@@ -118,8 +124,32 @@
   dialog[open]::backdrop {
     animation: fade 180ms ease-out;
   }
+  /* A new page or detail settles in, without moving anything. */
+  .animate-appear {
+    animation: fade 160ms ease-out;
+  }
+  /* Most loads finish before this, so nothing flashes. */
+  .animate-wait {
+    animation: fade 160ms ease-out 200ms backwards;
+  }
   .animate-arrive {
     animation: arrive 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 200ms cubic-bezier(0.2, 0, 0, 1),
+      content-visibility 200ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
   }
 }
 
@@ -140,7 +170,9 @@
   *,
   *::before,
   *::after,
-  ::backdrop {
+  ::backdrop,
+  ::details-content {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

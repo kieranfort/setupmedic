@@ -22,7 +22,7 @@ function headline(system: Scan | null, project: Entry | undefined): { title: str
         title: `${plural(failed, "problem")} could stop ${project.name} from running`,
         description:
           failed === 1
-            ? "It has a suggested fix you can review first."
+            ? "Fix it first, then diagnose the project again."
             : "Work through them in order. Earlier ones often cause the later ones.",
       };
     if (warning)
@@ -50,7 +50,7 @@ function TotalsRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
   return (
     <tr className="border-t border-line">
       <th scope="row" className="max-w-0 py-2.5 pr-3 pl-4 text-left font-medium">
-        <button type="button" onClick={onOpen} className="max-w-full truncate rounded-sm hover:underline">
+        <button type="button" onClick={onOpen} className="-my-2.5 block w-full truncate rounded-sm py-2.5 text-left hover:underline focus-visible:-outline-offset-2">
           {entry.name}
         </button>
       </th>
@@ -73,8 +73,8 @@ function TotalsRow({ entry, onOpen }: { entry: Entry; onOpen: () => void }) {
 }
 
 export function Overview({ onAddProject }: { onAddProject: () => void }) {
-  const { app, systemScan, projectScan, setTarget, runScan, job } = useApp();
-  const latest = app.projects[0];
+  const { app, target, systemScan, projectScan, setTarget, runScan, job } = useApp();
+  const latest = app.projects.find((p) => p.path === target) ?? app.projects[0];
   const project: Entry | undefined = latest && { ...latest, scan: projectScan(latest.path) };
   const computer: Entry = { name: "This computer", path: null, scan: systemScan };
   const entries = project ? [project, computer] : [computer];
@@ -144,7 +144,7 @@ export function Overview({ onAddProject }: { onAddProject: () => void }) {
           </Empty>
         </Panel>
       ) : (
-        <div className="grid items-start gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="grid items-start gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="min-w-0 space-y-9">
             <Panel className="overflow-hidden">
               <table className="w-full">
@@ -201,7 +201,7 @@ export function Overview({ onAddProject }: { onAddProject: () => void }) {
                       <button
                         type="button"
                         onClick={() => openFinding(entry, finding)}
-                        className="flex w-full items-start gap-3 rounded-md px-2.5 py-2 text-left transition-colors duration-75 hover:bg-hover"
+                        className="flex w-full items-start gap-3 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-hover"
                       >
                         <span className="mt-0.5">
                           <StatusIcon status={finding.status} />

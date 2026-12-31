@@ -40,7 +40,7 @@ export function FindingBrowser({
 }: {
   scan: Scan;
   selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  onSelect: (id: string | null, replace?: boolean) => void;
   withRepairs?: boolean;
 }) {
   const { app } = useApp();
@@ -74,7 +74,7 @@ export function FindingBrowser({
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Segmented label="Show" value={show} onChange={setShow} options={shows} />
         <Select
           label="Category"
@@ -96,7 +96,7 @@ export function FindingBrowser({
             ...(Object.keys(severityLabels) as Severity[]).map((value) => ({ value, label: severityLabels[value] })),
           ]}
         />
-        <SearchInput label="Search findings" value={query} onChange={setQuery} className="min-w-44 flex-1" />
+        <SearchInput label="Search findings" value={query} onChange={setQuery} className="min-w-48 flex-1" />
       </div>
       <MasterDetail
         label="Findings"
@@ -104,7 +104,7 @@ export function FindingBrowser({
         selected={selected}
         explicit={chosen !== undefined}
         getId={(finding) => finding.id}
-        onSelect={(finding) => onSelect(finding?.id ?? null)}
+        onSelect={(finding, replace) => onSelect(finding?.id ?? null, replace)}
         renderItem={(finding) => (
           <>
             <span className="mt-0.5">
@@ -205,7 +205,7 @@ export function Diagnostics({ item }: { item: string | null }) {
           key={scan.id}
           scan={scan}
           selectedId={item}
-          onSelect={(id) => navigate("diagnostics", id)}
+          onSelect={(id, replace) => navigate("diagnostics", id, replace)}
         />
       )}
       {exporting && scan && <ExportReport scan={scan} onClose={() => setExporting(false)} />}

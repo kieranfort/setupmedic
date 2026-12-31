@@ -43,18 +43,19 @@ function Shell() {
   const ready = (action: () => void) => () => {
     if (!onboarding) action();
   };
-  useShortcuts({
-    "mod+k": ready(() => setOverlay((open) => (open === "palette" ? null : open ?? "palette"))),
+  const search = { "mod+k": ready(() => setOverlay((open) => (open === "palette" ? null : open ?? "palette"))) };
+  const singleKeys = {
     "?": ready(() => setOverlay("shortcuts")),
     r: ready(() => void runScan()),
     e: ready(() => navigate("explain")),
     "/": ready(() => document.querySelector<HTMLElement>("main [data-search]")?.focus()),
     ...Object.fromEntries(navigation.map(({ page: to }, i) => [String(i + 1), ready(() => navigate(to))])),
-  });
+  };
+  useShortcuts(app.settings.single_key_shortcuts ? { ...search, ...singleKeys } : search);
 
   useEffect(() => {
     if (main.current) main.current.scrollTop = 0;
-    const label = navigation.find((entry) => entry.page === page)?.label ?? "Explain an error";
+    const label = navigation.find((entry) => entry.page === page)?.label;
     document.title = `${label} – SetupMedic`;
   }, [page]);
 
@@ -142,7 +143,12 @@ function Startup() {
       </AppProvider>
     );
   }
-  if (!error) return <Loading label="Starting" />;
+  if (!error)
+    return (
+      <div className="flex h-dvh items-center justify-center">
+        <Loading label="Starting" />
+      </div>
+    );
   return (
     <main className="mx-auto max-w-md px-6 pt-[20vh]">
       <h1 className="text-xl font-semibold">SetupMedic couldn't start</h1>

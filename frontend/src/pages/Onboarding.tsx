@@ -1,6 +1,7 @@
 import { FolderOpen } from "lucide-react";
 import { useState } from "react";
-import { ProgressBar } from "@/components/ScanProgress";
+import { Logo } from "@/components/Logo";
+import { ProgressBar, progressText } from "@/components/ScanProgress";
 import { StatusIcon } from "@/components/Status";
 import { Button, Prose } from "@/components/ui";
 import { useApp } from "@/hooks/useApp";
@@ -42,7 +43,7 @@ export function Onboarding({ onAddProject }: { onAddProject: () => void }) {
           Skip
         </Button>
       </div>
-      <p className="mt-3 text-muted">You're using {computer}, which is {app.system.os === "other" ? "not fully " : ""}supported.</p>
+      <p className="mt-4 text-muted">You're using {computer}, which is {app.system.os === "other" ? "not fully " : ""}supported.</p>
     </>
   );
 
@@ -50,7 +51,7 @@ export function Onboarding({ onAddProject }: { onAddProject: () => void }) {
     content = (
       <div role="status">
         <h1 className="text-2xl font-semibold">Checking {computer}</h1>
-        <p className="mt-3 mb-5 text-muted">{job.message}</p>
+        <p className="mt-3 mb-5 text-muted">{progressText(job)}</p>
         <ProgressBar job={job} />
       </div>
     );
@@ -106,8 +107,12 @@ export function Onboarding({ onAddProject }: { onAddProject: () => void }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-6 py-12">
       <div className="w-full max-w-md">
-        <img src="/icon.svg" alt="" width={44} height={44} className="mb-7" />
-        {content}
+        <div className="mb-7">
+          <Logo size={44} />
+        </div>
+        <div key={job ? "scanning" : scan ? "results" : "welcome"} className="animate-appear">
+          {content}
+        </div>
       </div>
     </main>
   );
