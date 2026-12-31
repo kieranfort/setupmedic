@@ -4,7 +4,7 @@ Understand why your code won't run, then fix it safely.
 
 SetupMedic checks your developer tools and projects, shows the evidence for each problem it finds, and helps you repair it. It runs on your own computer, works offline, and has a graphical interface and a command line that share the same results.
 
-![The overview, listing four problems that could stop a project from running](docs/images/overview-light.jpg)
+![The overview, listing what needs attention in a project and on the computer](docs/images/overview-light.jpg)
 
 ## What it does
 
