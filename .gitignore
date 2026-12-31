@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+/dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Frontend
+node_modules/
+frontend/coverage/
+*.tsbuildinfo
+src/devsetup_doctor/web/dist/
+
+# Local
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Knowledge graph
+graphify-out/

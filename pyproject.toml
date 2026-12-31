@@ -1,0 +1,107 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "devsetup-doctor"
+dynamic = ["version"]
+description = "Understand why your code won't run, then fix it safely. Local, private developer environment diagnostics."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "DevSetup Doctor contributors" }]
+keywords = ["developer-tools", "diagnostics", "environment", "virtualenv", "nodejs", "troubleshooting"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Debuggers",
+  "Typing :: Typed",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "packaging>=24.0",
+  "pathspec>=0.12",
+  "platformdirs>=4.2",
+  "pydantic>=2.8",
+  "rich>=13.7",
+  "typer>=0.12",
+  "uvicorn>=0.30",
+]
+
+[project.scripts]
+devdoctor = "devsetup_doctor.cli:main"
+
+[dependency-groups]
+dev = [
+  "httpx>=0.27",
+  "mypy>=1.11",
+  "pytest>=8.2",
+  "ruff>=0.6",
+]
+
+[tool.hatch.version]
+path = "src/devsetup_doctor/__init__.py"
+
+# The compiled frontend is git-ignored, so it has to be named explicitly to
+# reach the sdist and wheel.
+[tool.hatch.build]
+artifacts = ["src/devsetup_doctor/web/dist/**"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devsetup_doctor"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/docs",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/PRIVACY.md",
+  "/LICENSE",
+  "/THIRD_PARTY_NOTICES.md",
+  "/scripts",
+  "/frontend/src",
+  "/frontend/public",
+  "/frontend/*.json",
+  "/frontend/*.ts",
+  "/frontend/index.html",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF", "SIM"]
+# E501: the formatter wraps code; long user-facing sentences stay on one line.
+# S603/S607: every subprocess goes through core/process.py with shell=False.
+ignore = ["E501", "S603", "S607", "RUF001", "RUF002", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
