@@ -90,6 +90,18 @@ export function AppProvider({ initial, children }: { initial: AppState; children
       if (scanning.current) return null;
       scanning.current = true;
       const path = requested === undefined ? target : requested;
+      // Shown before the server answers, so nothing can be started in between.
+      setJob({
+        id: "",
+        kind: path ? "project" : "system",
+        project_path: path,
+        state: "running",
+        message: "Starting",
+        completed: 0,
+        total: 1,
+        scan: null,
+        error: null,
+      });
       try {
         let current = await api.startScan(path);
         setJob(current);

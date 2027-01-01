@@ -336,3 +336,19 @@ test("single-key shortcuts can be turned off, and search still works", async ({ 
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
 });
+
+test("a repair can't be opened in the moment before a scan starts", async ({ app, page }) => {
+  await app.start();
+  await app.withResults();
+  await app.nav("Fixes").click();
+  await repairs(page).filter({ hasText: "gitignore" }).click();
+  const change = page.getByRole("button", { name: /^Make this change/ });
+  await expect(change).toBeEnabled();
+  await page.route("**/api/scans", async (route) => {
+    await new Promise((done) => setTimeout(done, 1_500));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Diagnose", exact: true }).click();
+  await expect(change).toBeDisabled({ timeout: 1_000 });
+  await expect(change).toBeEnabled({ timeout: 10_000 });
+});
